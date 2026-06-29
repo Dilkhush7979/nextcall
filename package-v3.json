@@ -1,0 +1,16 @@
+{
+  "name": "nextalk-server",
+  "version": "2.0.0",
+  "description": "NexTalk Real-time Signaling Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "crypto": "^1.0.1",
+    "node-forge": "^1.4.0",
+    "simple-peer": "^9.11.1",
+    "socket.io": "^4.8.3"
+  }
+}

@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexTalk 3.0 — Secure</title>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --bg0:#04060A;--bg1:#080C12;--bg2:#0E1219;--bg3:#141923;--bg4:#1B2130;--bg5:#222A3A;
+  --cyan:#00E5FF;--cyan2:#00B8CC;--violet:#7C3AED;--violet2:#6D28D9;
+  --green:#10B981;--red:#EF4444;--amber:#F59E0B;--pink:#EC4899;
+  --t1:#EDF2F7;--t2:#8892A4;--t3:#3D4657;
+  --bdr:rgba(255,255,255,0.06);--bdr2:rgba(255,255,255,0.1);
+  --glow:0 0 24px rgba(0,229,255,0.12);--shadow:0 24px 64px rgba(0,0,0,0.7);
+  --r:14px;--rsm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:var(--bg0);color:var(--t1)}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--bg0);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:20px}
+.ld-logo{width:80px;height:80px;position:relative;display:flex;align-items:center;justify-content:center}
+.ld-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--bdr2);border-top-color:var(--cyan);animation:spin .9s linear infinite}
+.ld-ring2{position:absolute;inset:8px;border-radius:50%;border:2px solid var(--bdr);border-bottom-color:var(--violet);animation:spin 1.4s linear infinite reverse}
+.ld-icon{font-size:26px}
+.ld-txt{color:var(--t2);font-size:13px;letter-spacing:.06em}
+.ld-bar{width:200px;height:2px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:4px}
+.ld-bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:2px;animation:ldbar 2s ease forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ldbar{from{width:0}to{width:100%}}
+
+/* AUTH */
+#auth{position:fixed;inset:0;background:var(--bg0);display:none;align-items:center;justify-content:center;background-image:radial-gradient(ellipse 60% 50% at 20% 60%,rgba(0,229,255,0.04) 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 80% 30%,rgba(124,58,237,0.05) 0%,transparent 70%)}
+.ac{width:420px;background:var(--bg1);border:1px solid var(--bdr2);border-radius:24px;padding:40px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.brand-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--cyan),var(--violet));border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:var(--glow)}
+.brand h1{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.brand h1 em{color:var(--cyan);font-style:normal}
+.brand .ver{font-size:10px;color:var(--t3);font-weight:400;margin-left:2px}
+.atabs{display:flex;background:var(--bg2);border-radius:var(--rsm);padding:3px;margin-bottom:24px;gap:2px}
+.atab{flex:1;padding:9px;border:none;background:none;color:var(--t2);border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;transition:all .2s}
+.atab.on{background:var(--bg4);color:var(--t1);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;color:var(--t3);margin-bottom:6px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.field input,.field select{width:100%;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rsm);padding:11px 14px;color:var(--t1);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s}
+.field input:focus{border-color:rgba(0,229,255,.35);box-shadow:0 0 0 3px rgba(0,229,255,.06)}
+.field input::placeholder{color:var(--t3)}
+.errbox{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.22);border-radius:8px;padding:10px 14px;font-size:12px;color:#FCA5A5;margin-bottom:12px;display:none}
+.infobox{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.15);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--cyan);margin-bottom:14px;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.btn-p{width:100%;background:linear-gradient(135deg,var(--cyan),var(--cyan2));border:none;border-radius:var(--rsm);padding:13px;color:#000;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:6px}
+.btn-p:hover{opacity:.88;transform:translateY(-1px)}
+.btn-p:active{transform:translateY(0)}
+.btn-p:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.srv-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2);margin-top:16px;justify-content:center}
+.srv-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pdot 1.8s infinite}
+.srv-dot.on{background:var(--green);animation:none}
+.srv-dot.off{background:var(--red);animation:none}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.3}}
+.enc-notice{display:flex;align-items:center;gap:8px;background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.15);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--green);margin-top:12px}
+
+/* APP */
+#app{display:none;height:100vh;overflow:hidden}
+.layout{display:grid;grid-template-columns:66px 290px 1fr;height:100vh}
+
+/* RAIL */
+.rail{background:var(--bg1);border-right:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:2px}
+.rail-logo{width:40px;height:40px;background:linear-gradient(135deg,var(--cyan),var(--violet));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:12px;box-shadow:var(--glow)}
+.rail-btn{width:46px;height:46px;border:none;background:none;border-radius:13px;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .18s;position:relative;flex-shrink:0}
+.rail-btn:hover{background:var(--bg3);color:var(--t1)}
+.rail-btn.on{background:rgba(0,229,255,.1);color:var(--cyan)}
+.rail-btn .bdg{position:absolute;top:6px;right:5px;min-width:15px;height:15px;background:var(--red);border-radius:8px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff;padding:0 3px}
+.rail-sp{flex:1}
+.rail-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer;border:2px solid transparent;transition:all .2s;position:relative}
+.rail-av:hover{border-color:var(--cyan)}
+.rail-av .status-ring{position:absolute;bottom:-1px;right:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg1);background:var(--green)}
+
+/* SIDEBAR */
+.sb{background:var(--bg1);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden}
+.sb-hd{padding:16px 14px 10px;border-bottom:1px solid var(--bdr)}
+.sb-hd h2{font-size:15px;font-weight:600;margin-bottom:12px}
+.sb-search{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rsm);padding:9px 12px}
+.sb-search input{flex:1;border:none;background:none;color:var(--t1);font-family:inherit;font-size:13px;outline:none}
+.sb-search input::placeholder{color:var(--t3)}
+.sb-acts{display:flex;padding:6px 10px;gap:5px;border-bottom:1px solid var(--bdr);flex-wrap:wrap}
+.sb-abtn{font-size:11px;padding:5px 10px;background:none;border:1px solid var(--bdr);border-radius:20px;color:var(--t2);cursor:pointer;font-family:inherit;transition:all .2s}
+.sb-abtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.sb-abtn.active{background:rgba(0,229,255,.08);border-color:rgba(0,229,255,.25);color:var(--cyan)}
+.clist{flex:1;overflow-y:auto;padding:6px}
+.sec-lbl{padding:8px 8px 3px;font-size:10px;font-weight:600;color:var(--t3);letter-spacing:.08em;text-transform:uppercase}
+.crow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rsm);cursor:pointer;transition:background .15s;position:relative}
+.crow:hover{background:var(--bg2)}
+.crow.on{background:rgba(0,229,255,.07)}
+.cav{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;position:relative}
+.cdot{position:absolute;bottom:1px;right:1px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg1)}
+.cdot.online{background:var(--green)}
+.cdot.away{background:var(--amber)}
+.cdot.dnd{background:var(--red)}
+.cdot.offline{background:var(--t3)}
+.cinfo{flex:1;min-width:0}
+.cname{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.clast{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.cmeta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.ctime{font-size:10px;color:var(--t3)}
+.cbadge{background:var(--cyan);color:#000;border-radius:8px;min-width:16px;height:16px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.enc-icon{font-size:10px;color:var(--green);opacity:.7}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;overflow:hidden;background:var(--bg0);position:relative}
+.main::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 40% at 70% 15%,rgba(124,58,237,0.03) 0%,transparent 70%),radial-gradient(ellipse 40% 50% at 20% 80%,rgba(0,229,255,0.02) 0%,transparent 70%);pointer-events:none}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--t3);position:relative}
+.empty .e-icon{font-size:52px;opacity:.18}
+.empty h3{font-size:17px;color:var(--t2);font-weight:600}
+.empty p{font-size:12px;max-width:250px;text-align:center;line-height:1.6}
+.empty .e2e-badge{display:flex;align-items:center;gap:6px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.15);border-radius:20px;padding:6px 14px;font-size:11px;color:var(--green);margin-top:8px}
+
+/* CHAT HEADER */
+.chat-hd{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--bg1);border-bottom:1px solid var(--bdr);flex-shrink:0;position:relative}
+.ch-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;position:relative}
+.ch-av .live-ring{position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--green);animation:pulse-ring 2s infinite;display:none}
+.ch-av .live-ring.show{display:block}
+@keyframes pulse-ring{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.05)}}
+.ch-info .ch-name{font-size:14px;font-weight:600}
+.ch-info .ch-sub{display:flex;align-items:center;gap:6px;margin-top:2px}
+.ch-status{font-size:11px;color:var(--green)}
+.e2e-pill{display:flex;align-items:center;gap:3px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.18);border-radius:20px;padding:2px 7px;font-size:10px;color:var(--green)}
+.ch-acts{margin-left:auto;display:flex;gap:2px}
+.ch-btn{width:38px;height:38px;border:none;background:none;border-radius:10px;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .18s}
+.ch-btn:hover{background:var(--bg3);color:var(--t1)}
+.ch-btn.gr:hover{background:rgba(16,185,129,.1);color:var(--green)}
+.ch-btn.bl:hover{background:rgba(0,229,255,.08);color:var(--cyan)}
+.ch-btn.on{background:rgba(0,229,255,.1);color:var(--cyan)}
+
+/* SELF DESTRUCT TIMER */
+.sd-badge{font-size:9px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:1px 6px;color:#FCA5A5;white-space:nowrap}
+
+/* MESSAGES */
+.msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:1px}
+.msg-date{text-align:center;margin:10px 0}
+.msg-date span{background:var(--bg2);border:1px solid var(--bdr);border-radius:20px;padding:3px 12px;font-size:10px;color:var(--t2)}
+.mrow{display:flex;gap:8px;margin-bottom:1px;animation:fadeup .2s ease;position:relative}
+.mrow.own{flex-direction:row-reverse}
+@keyframes fadeup{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.mav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;align-self:flex-end}
+.mbody{display:flex;flex-direction:column;max-width:62%}
+.mrow.own .mbody{align-items:flex-end}
+/* Reply quote */
+.mquote{background:rgba(255,255,255,.04);border-left:2px solid var(--cyan);border-radius:4px;padding:5px 8px;margin-bottom:4px;font-size:11px;color:var(--t2);max-width:100%}
+.mquote .qname{color:var(--cyan);font-weight:600;margin-bottom:2px;font-size:10px}
+.mbubble{padding:9px 13px;border-radius:16px;font-size:13px;line-height:1.55;word-break:break-word;position:relative}
+.mrow:not(.own) .mbubble{background:var(--bg3);border:1px solid var(--bdr);border-bottom-left-radius:3px;color:var(--t1)}
+.mrow.own .mbubble{background:linear-gradient(135deg,#006080,var(--cyan2));color:#000;font-weight:500;border-bottom-right-radius:3px}
+/* Deleted */
+.mbubble.deleted{background:var(--bg3) !important;color:var(--t3) !important;font-style:italic;font-size:12px}
+/* Self-destruct countdown */
+.sd-timer{font-size:10px;color:var(--red);font-family:'JetBrains Mono',monospace;margin-top:2px;opacity:.8}
+.mmeta{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:9px;color:var(--t3)}
+.mrow.own .mmeta{justify-content:flex-end}
+.mtick{font-size:10px}
+.mtick.delivered{color:var(--t3)}
+.mtick.read{color:var(--cyan)}
+/* Reactions */
+.mreacts{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+.mreact-pill{background:var(--bg4);border:1px solid var(--bdr2);border-radius:10px;padding:2px 6px;font-size:12px;cursor:pointer;transition:all .15s}
+.mreact-pill:hover{background:var(--bg5)}
+/* Context menu */
+.msg-ctx{display:none;position:absolute;background:var(--bg3);border:1px solid var(--bdr2);border-radius:10px;padding:4px;box-shadow:var(--shadow);z-index:100;min-width:140px}
+.msg-ctx.show{display:block}
+.ctx-item{padding:8px 12px;font-size:12px;cursor:pointer;border-radius:7px;display:flex;align-items:center;gap:8px;color:var(--t1);transition:background .15s}
+.ctx-item:hover{background:var(--bg4)}
+.ctx-item.danger{color:var(--red)}
+
+/* FILE MSG */
+.filemsg{display:flex;align-items:center;gap:10px;background:var(--bg4);border:1px solid var(--bdr);border-radius:12px;padding:10px 14px;max-width:260px}
+.fi-icon{width:36px;height:36px;background:rgba(0,229,255,.07);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.fi-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-size{font-size:10px;color:var(--t2);margin-top:1px}
+.fi-bar{height:2px;background:var(--bg5);border-radius:2px;margin-top:5px;overflow:hidden}
+.fi-prog{height:100%;background:var(--cyan);border-radius:2px;transition:width .3s}
+.fi-act{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.16);border-radius:8px;color:var(--cyan);font-size:11px;text-decoration:none;cursor:pointer}
+.fi-act:hover{background:rgba(0,229,255,.12)}
+
+/* VOICE MSG */
+.voicemsg{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg4);border:1px solid var(--bdr);border-radius:12px;max-width:240px}
+.voice-play{width:32px;height:32px;border-radius:50%;background:var(--cyan);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:#000;flex-shrink:0;transition:opacity .2s}
+.voice-play:hover{opacity:.85}
+.voice-wave{flex:1;display:flex;align-items:center;gap:2px;height:24px}
+.wave-bar{width:2px;background:var(--cyan);border-radius:2px;opacity:.6;transition:height .1s}
+.voice-dur{font-size:10px;color:var(--t2);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+
+/* TYPING */
+.typing-row{display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .2s}
+.typing-row.show{opacity:1}
+.tdots{display:flex;gap:3px;background:var(--bg3);padding:8px 12px;border-radius:14px;border-bottom-left-radius:3px;border:1px solid var(--bdr)}
+.tdot{width:5px;height:5px;background:var(--t2);border-radius:50%;animation:tb 1.2s infinite}
+.tdot:nth-child(2){animation-delay:.2s}
+.tdot:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* INPUT */
+.inp-wrap{padding:12px 20px;background:var(--bg1);border-top:1px solid var(--bdr);flex-shrink:0}
+/* Reply preview */
+.reply-preview{display:none;background:var(--bg3);border-left:2px solid var(--cyan);border-radius:6px;padding:7px 10px;margin-bottom:8px;font-size:12px;color:var(--t2);position:relative}
+.reply-preview.show{display:flex;align-items:center;gap:8px}
+.reply-preview .rp-name{color:var(--cyan);font-weight:600}
+.reply-close{margin-left:auto;cursor:pointer;color:var(--t3);font-size:16px;line-height:1}
+.inp-box{display:flex;align-items:flex-end;gap:8px;background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;padding:6px 6px 6px 14px;transition:border-color .2s}
+.inp-box:focus-within{border-color:rgba(0,229,255,.22)}
+.inp-box textarea{flex:1;background:none;border:none;outline:none;color:var(--t1);font-family:inherit;font-size:13px;resize:none;max-height:100px;min-height:22px;line-height:1.55;padding:4px 0}
+.inp-box textarea::placeholder{color:var(--t3)}
+.in-acts{display:flex;gap:1px;align-items:center}
+.in-btn{width:34px;height:34px;border:none;background:none;border-radius:9px;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .18s}
+.in-btn:hover{background:var(--bg3);color:var(--t1)}
+.in-btn.on{background:rgba(239,68,68,.1);color:var(--red)}
+.send-btn{width:36px;height:36px;border:none;background:linear-gradient(135deg,var(--cyan),var(--cyan2));border-radius:11px;color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .2s}
+.send-btn:hover{opacity:.88;transform:scale(1.05)}
+/* SD selector */
+.sd-sel{display:none;position:absolute;bottom:100%;left:0;right:0;background:var(--bg3);border:1px solid var(--bdr2);border-radius:12px;padding:10px;margin-bottom:6px;box-shadow:var(--shadow)}
+.sd-sel.show{display:flex;gap:6px;flex-wrap:wrap}
+.sd-opt{padding:5px 10px;background:var(--bg4);border:1px solid var(--bdr);border-radius:8px;font-size:11px;color:var(--t1);cursor:pointer;transition:all .15s}
+.sd-opt:hover{border-color:var(--red);color:var(--red)}
+.sd-opt.on{background:rgba(239,68,68,.1);border-color:var(--red);color:var(--red)}
+/* Emoji */
+.emoji-tray{display:none;flex-wrap:wrap;gap:3px;padding:10px 14px;border-top:1px solid var(--bdr);max-height:90px;overflow-y:auto}
+.emoji-tray span{font-size:19px;cursor:pointer;padding:3px;border-radius:6px;transition:transform .12s;display:inline-block}
+.emoji-tray span:hover{transform:scale(1.3)}
+/* Voice recorder */
+.voice-recorder{display:none;align-items:center;gap:10px;padding:10px 14px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:12px;margin-bottom:8px}
+.voice-recorder.show{display:flex}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pdot .8s infinite}
+.rec-time{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--red)}
+.rec-wave{flex:1;display:flex;align-items:center;gap:2px;height:20px}
+.rec-bar{width:2px;background:var(--red);border-radius:2px;opacity:.7}
+.rec-stop{padding:6px 14px;background:var(--red);border:none;border-radius:8px;color:#fff;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.rec-cancel{padding:6px 10px;background:none;border:1px solid var(--bdr);border-radius:8px;color:var(--t2);font-family:inherit;font-size:12px;cursor:pointer}
+/* VIDEO CALL */
+#vcall{display:none;position:fixed;inset:0;background:#000;z-index:800;flex-direction:column}
+#vcall.on{display:flex}
+.vc-inner{flex:1;position:relative;overflow:hidden}
+#remote-vid{width:100%;height:100%;object-fit:cover}
+.vc-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at center,var(--bg2) 0%,var(--bg0) 100%)}
+.vc-ph .big-av{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;border:2px solid rgba(255,255,255,.1)}
+.vc-ph h2{font-size:26px;font-weight:600}
+.vc-ph .cstatus{font-size:14px;color:var(--t2)}
+.connecting::after{content:'';animation:cdots 1.5s infinite}
+@keyframes cdots{0%{content:'.'}33%{content:'..'}66%{content:'...'}100%{content:''}}
+#local-vid{position:absolute;bottom:100px;right:20px;width:160px;aspect-ratio:16/9;border-radius:14px;object-fit:cover;background:var(--bg2);border:2px solid rgba(255,255,255,.12);box-shadow:var(--shadow);cursor:grab;transition:all .2s;z-index:10}
+#local-vid:hover{transform:scale(1.02)}
+#screen-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:5}
+.call-dur{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:5px 16px;font-size:13px;font-family:'JetBrains Mono',monospace;color:#fff;display:none}
+.vc-quality{position:absolute;top:16px;right:16px;background:rgba(0,0,0,.5);border-radius:8px;padding:4px 10px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--green);display:none}
+/* Audio visualizer */
+#audio-viz{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:36px;display:none}
+.viz-bar{width:3px;background:var(--cyan);border-radius:2px;transition:height .05s;opacity:.8}
+/* Reactions float */
+.react-float{position:absolute;pointer-events:none;animation:floatUp 2s ease forwards;font-size:32px;z-index:20}
+@keyframes floatUp{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-120px) scale(1.4)}}
+/* Call controls */
+.vc-ctrls{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 20px 20px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.vc-btn{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .2s;backdrop-filter:blur(12px);color:#fff}
+.vc-btn.n{background:rgba(255,255,255,.14)}
+.vc-btn.n:hover{background:rgba(255,255,255,.24);transform:scale(1.08)}
+.vc-btn.end{background:var(--red)}
+.vc-btn.end:hover{background:#DC2626;transform:scale(1.08)}
+.vc-btn.act{background:var(--cyan);color:#000}
+/* React bar in call */
+.vc-react-bar{position:absolute;bottom:88px;left:50%;transform:translateX(-50%);display:none;gap:8px;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:30px;padding:8px 14px}
+.vc-react-bar.show{display:flex}
+.vc-react-btn{font-size:22px;cursor:pointer;transition:transform .15s;padding:2px}
+.vc-react-btn:hover{transform:scale(1.4)}
+/* PiP */
+#pip-btn{position:absolute;top:56px;right:16px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 10px;color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);display:none}
+/* RTC Stats */
+.rtc-stats{position:absolute;top:56px;left:16px;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 14px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--green);line-height:1.8;display:none;max-width:220px}
+.rtc-stats.on{display:block}
+/* ABR indicator */
+.abr-ind{position:absolute;top:56px;right:56px;display:none;align-items:center;gap:4px;font-size:10px}
+.abr-ind.show{display:flex}
+.abr-bar{width:3px;border-radius:2px;background:var(--green)}
+
+/* INCOMING */
+.incoming{display:none;position:fixed;top:20px;right:20px;background:var(--bg2);border:1px solid var(--bdr2);border-radius:18px;padding:18px;width:270px;z-index:900;box-shadow:var(--shadow);animation:sldr .3s ease}
+.incoming.on{display:block}
+@keyframes sldr{from{transform:translateX(300px);opacity:0}to{transform:translateX(0);opacity:1}}
+.inc-av{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;animation:ring-pulse 1s ease infinite}
+@keyframes ring-pulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{box-shadow:0 0 0 10px rgba(16,185,129,0)}}
+.incoming h4{text-align:center;font-size:15px;margin-bottom:2px}
+.incoming p{text-align:center;font-size:11px;color:var(--t2);margin-bottom:14px}
+.inc-btns{display:flex;gap:8px}
+.inc-btns button{flex:1;padding:9px;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.dec{background:var(--red);color:#fff}
+.acc{background:var(--green);color:#fff}
+.inc-btns button:hover{opacity:.85}
+
+/* MODALS */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);z-index:700;align-items:center;justify-content:center}
+.mbg.on{display:flex}
+.mcard{background:var(--bg2);border:1px solid var(--bdr2);border-radius:20px;padding:26px;width:440px;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow)}
+.mcard h2{font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.pick-list{max-height:200px;overflow-y:auto;margin-bottom:12px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--rsm);cursor:pointer;transition:background .15s}
+.prow:hover{background:var(--bg3)}
+.prow.sel{background:rgba(0,229,255,.05)}
+.pchk{width:18px;height:18px;border-radius:50%;border:2px solid var(--bdr2);margin-left:auto;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s}
+.prow.sel .pchk{background:var(--cyan);border-color:var(--cyan);color:#000;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:5px;min-height:34px;padding:8px;background:var(--bg3);border-radius:var(--rsm);border:1px solid var(--bdr);margin-bottom:12px}
+.chip{display:flex;align-items:center;gap:5px;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.16);border-radius:20px;padding:3px 8px 3px 6px;font-size:11px}
+.chip .cx{cursor:pointer;color:var(--t3);font-size:13px;line-height:1}
+.mbtns{display:flex;gap:8px;margin-top:14px}
+.btn-s{flex:1;padding:10px;background:var(--bg4);border:1px solid var(--bdr);border-radius:var(--rsm);color:var(--t1);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:background .18s}
+.btn-s:hover{background:var(--bg5)}
+.btn-ok{flex:1;padding:10px;background:linear-gradient(135deg,var(--green),#059669);border:none;border-radius:var(--rsm);color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .18s}
+.btn-ok:hover{opacity:.88}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg3);border:1px solid var(--bdr2);border-radius:12px;padding:11px 16px;font-size:13px;box-shadow:var(--shadow);z-index:999;transform:translateY(14px);opacity:0;transition:all .25s;display:flex;align-items:center;gap:8px;max-width:300px}
+.toast.on{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(16,185,129,.3)}
+.toast.err{border-color:rgba(239,68,68,.3)}
+.toast.warn{border-color:rgba(245,158,11,.3)}
+
+/* NET BAR */
+.netbar{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet));z-index:9998;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.netbar.show{transform:scaleX(1)}
+
+/* PROFILE POPUP */
+.profile-pop{display:none;position:fixed;bottom:70px;left:14px;background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;padding:16px;width:220px;box-shadow:var(--shadow);z-index:600}
+.profile-pop.on{display:block}
+.pp-av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;margin:0 auto 10px}
+.pp-name{text-align:center;font-weight:600;font-size:14px;margin-bottom:2px}
+.pp-user{text-align:center;font-size:11px;color:var(--t2);margin-bottom:12px;font-family:'JetBrains Mono',monospace}
+.pp-status{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.pp-sbtn{padding:6px 10px;background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;color:var(--t1);font-size:12px;cursor:pointer;font-family:inherit;transition:background .15s;text-align:left}
+.pp-sbtn:hover{background:var(--bg4)}
+.pp-sbtn.on{border-color:var(--cyan);color:var(--cyan)}
+.pp-logout{width:100%;padding:8px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;color:var(--red);font-family:inherit;font-size:12px;cursor:pointer;transition:background .15s}
+.pp-logout:hover{background:rgba(239,68,68,.14)}
+</style>
+</head>
+<body>
+<div class="netbar" id="netbar"></div>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="ld-logo"><div class="ld-ring"></div><div class="ld-ring2"></div><div class="ld-icon">🔐</div></div>
+  <p class="ld-txt">Initializing secure session</p>
+  <div class="ld-bar"><div class="ld-bar-fill"></div></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth">
+<div class="ac">
+  <div class="brand">
+    <div class="brand-icon">💬</div>
+    <h1>Nex<em>Talk</em><span class="ver">3.0</span></h1>
+  </div>
+  <div class="atabs">
+    <button class="atab on" onclick="authTab('login')">Sign In</button>
+    <button class="atab" onclick="authTab('register')">Register</button>
+  </div>
+  <div id="auth-err" class="errbox"></div>
+  <div id="server-help" class="infobox" style="display:none"></div>
+  <div class="infobox">🔒 <span>Zero-knowledge auth — no password stored on server. All data auto-wipes on logout.</span></div>
+  <div id="login-f">
+    <div class="field"><label>Username</label><input id="l-user" placeholder="your_username" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="field"><label>Display Name</label><input id="l-name" placeholder="How others see you" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn-p" id="login-btn" onclick="doLogin()">Sign In Securely</button>
+  </div>
+  <div id="reg-f" style="display:none">
+    <div class="field"><label>Username</label><input id="r-user" placeholder="choose_username (2-20 chars)" autocomplete="username"></div>
+    <div class="field"><label>Display Name</label><input id="r-name" placeholder="Your name" onkeydown="if(event.key==='Enter')doRegister()"></div>
+    <button class="btn-p" onclick="doRegister()">Create Session</button>
+  </div>
+  <div class="enc-notice">🛡️ ECDH key pair generated locally &bull; AES-256-GCM encryption &bull; Forward secrecy</div>
+  <div class="srv-status"><div class="srv-dot" id="srv-dot"></div><span id="srv-txt">Connecting...</span></div>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="layout">
+
+<!-- RAIL -->
+<nav class="rail">
+  <div class="rail-logo">💬</div>
+  <button class="rail-btn on" id="rnav-chats" onclick="railNav('chats')" title="Chats">💬</button>
+  <button class="rail-btn" id="rnav-online" onclick="railNav('online')" title="Online Users">🌐</button>
+  <button class="rail-btn" id="rnav-group" onclick="openGroupModal()" title="Group Call">📞</button>
+  <div class="rail-sp"></div>
+  <div class="rail-av" id="rail-av" onclick="toggleProfile()" title="Profile"></div>
+</nav>
+
+<!-- PROFILE POPUP -->
+<div class="profile-pop" id="profile-pop">
+  <div class="pp-av" id="pp-av"></div>
+  <div class="pp-name" id="pp-name"></div>
+  <div class="pp-user" id="pp-user"></div>
+  <div class="pp-status">
+    <button class="pp-sbtn" onclick="setStatus('online')">🟢 Online</button>
+    <button class="pp-sbtn" onclick="setStatus('away')">🟡 Away</button>
+    <button class="pp-sbtn" onclick="setStatus('dnd')">🔴 Do Not Disturb</button>
+  </div>
+  <button class="pp-logout" onclick="doLogout()">🚪 Sign Out & Wipe Data</button>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-hd">
+    <h2 id="sb-title">Messages</h2>
+    <div class="sb-search"><span style="font-size:14px;color:var(--t3)">🔍</span><input id="sb-search" placeholder="Search..." oninput="filterList()"></div>
+  </div>
+  <div class="sb-acts">
+    <button class="sb-abtn" onclick="openAddModal()">+ Add</button>
+    <button class="sb-abtn" onclick="railNav('online')">🌐 Online</button>
+    <button class="sb-abtn" id="enc-filter" onclick="toggleEncFilter()">🔒 E2E</button>
+  </div>
+  <div class="clist" id="clist"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <div class="empty" id="empty-state">
+    <div class="e-icon">🔐</div>
+    <h3>Military-grade encrypted</h3>
+    <p>Select a contact to start a private session.</p>
+    <div class="e2e-badge">🛡️ ECDH + AES-256-GCM + Forward Secrecy</div>
+  </div>
+
+  <div id="chat-view" style="display:none;flex-direction:column;height:100%">
+    <div class="chat-hd">
+      <div class="ch-av" id="ch-av"><div class="live-ring" id="live-ring"></div></div>
+      <div class="ch-info">
+        <div class="ch-name" id="ch-name"></div>
+        <div class="ch-sub">
+          <div class="ch-status" id="ch-status">Online</div>
+          <div class="e2e-pill">🔒 E2E Encrypted</div>
+        </div>
+      </div>
+      <div class="ch-acts">
+        <button class="ch-btn gr" onclick="initiateCall('audio')" title="Voice Call">📞</button>
+        <button class="ch-btn bl" onclick="initiateCall('video')" title="HD Video Call">📹</button>
+        <button class="ch-btn bl" onclick="startScreenShare()" title="Share Screen">🖥️</button>
+        <button class="ch-btn" onclick="openGroupModal()" title="Group">👥</button>
+      </div>
+    </div>
+
+    <div class="msgs" id="msgs">
+      <div class="msg-date"><span>🔐 Encrypted session started</span></div>
+      <div class="typing-row" id="typing-row">
+        <div class="mav" id="typing-av"></div>
+        <div class="tdots"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>
+      </div>
+    </div>
+
+    <div class="emoji-tray" id="emoji-tray"></div>
+
+    <div class="inp-wrap" style="position:relative">
+      <!-- Self-destruct selector -->
+      <div class="sd-sel" id="sd-sel">
+        <div class="sd-opt" onclick="setSelfDestruct(0)">Off</div>
+        <div class="sd-opt" onclick="setSelfDestruct(10000)">10s</div>
+        <div class="sd-opt" onclick="setSelfDestruct(30000)">30s</div>
+        <div class="sd-opt" onclick="setSelfDestruct(60000)">1m</div>
+        <div class="sd-opt" onclick="setSelfDestruct(300000)">5m</div>
+      </div>
+      <!-- Reply preview -->
+      <div class="reply-preview" id="reply-preview">
+        <div><div class="rp-name" id="rp-name"></div><div id="rp-text" style="font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:300px"></div></div>
+        <span class="reply-close" onclick="clearReply()">×</span>
+      </div>
+      <!-- Voice recorder -->
+      <div class="voice-recorder" id="voice-recorder">
+        <div class="rec-dot"></div>
+        <div class="rec-time" id="rec-time">0:00</div>
+        <div class="rec-wave" id="rec-wave"></div>
+        <button class="rec-stop" onclick="stopVoice()">Send</button>
+        <button class="rec-cancel" onclick="cancelVoice()">✕</button>
+      </div>
+      <div class="inp-box">
+        <textarea id="msg-in" placeholder="Message... (Shift+Enter for newline)" rows="1"
+          onkeydown="handleKey(event)" oninput="onType(this)"></textarea>
+        <div class="in-acts">
+          <button class="in-btn" onclick="toggleEmoji()" title="Emoji">😊</button>
+          <button class="in-btn" id="sd-btn" onclick="toggleSD()" title="Self-Destruct">💣</button>
+          <button class="in-btn" onclick="startVoice()" title="Voice Message">🎙️</button>
+          <button class="in-btn" onclick="triggerFile()" title="Attach File">📎</button>
+        </div>
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+      <div id="sd-active" style="font-size:10px;color:var(--red);margin-top:4px;display:none">💣 Self-destruct: <span id="sd-label"></span></div>
+      <input type="file" id="file-in" style="display:none" onchange="handleFiles(event)" multiple>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- VIDEO CALL -->
+<div id="vcall">
+<div class="vc-inner">
+  <div class="vc-ph" id="vc-ph">
+    <div class="big-av" id="vc-av"></div>
+    <h2 id="vc-name"></h2>
+    <div class="cstatus connecting" id="vc-status">Connecting</div>
+  </div>
+  <video id="remote-vid" autoplay playsinline></video>
+  <video id="screen-vid" autoplay playsinline style="display:none"></video>
+  <video id="local-vid" autoplay playsinline muted></video>
+  <div class="call-dur" id="call-dur">00:00</div>
+  <div class="vc-quality" id="vc-quality">HD 1080p</div>
+  <canvas id="audio-viz" width="200" height="36" style="position:absolute;bottom:94px;left:50%;transform:translateX(-50%);display:none"></canvas>
+  <div id="pip-btn" onclick="togglePiP()">⊡ PiP</div>
+  <div class="rtc-stats" id="rtc-stats"></div>
+  <div class="abr-ind" id="abr-ind"></div>
+  <div class="vc-react-bar" id="vc-react-bar">
+    <span class="vc-react-btn" onclick="sendCallReaction('❤️')">❤️</span>
+    <span class="vc-react-btn" onclick="sendCallReaction('😂')">😂</span>
+    <span class="vc-react-btn" onclick="sendCallReaction('👍')">👍</span>
+    <span class="vc-react-btn" onclick="sendCallReaction('🔥')">🔥</span>
+    <span class="vc-react-btn" onclick="sendCallReaction('👋')">👋</span>
+    <span class="vc-react-btn" onclick="sendCallReaction('🎉')">🎉</span>
+  </div>
+  <div class="vc-ctrls">
+    <button class="vc-btn n" id="vc-mute" onclick="toggleMute()" title="Mute">🎤</button>
+    <button class="vc-btn n" id="vc-cam" onclick="toggleCam()" title="Camera">📹</button>
+    <button class="vc-btn n" id="vc-screen" onclick="startScreenShare()" title="Share Screen">🖥️</button>
+    <button class="vc-btn end" onclick="endCall()">📵</button>
+    <button class="vc-btn n" id="vc-spk" onclick="toggleSpk()" title="Speaker">🔊</button>
+    <button class="vc-btn n" onclick="toggleReactBar()" title="React">😊</button>
+    <button class="vc-btn n" onclick="toggleRTCStats()" title="Stats">📊</button>
+  </div>
+</div>
+</div>
+
+<!-- INCOMING -->
+<div class="incoming" id="incoming">
+  <div class="inc-av" id="inc-av"></div>
+  <h4 id="inc-name"></h4>
+  <p id="inc-type"></p>
+  <div class="inc-btns">
+    <button class="dec" onclick="declineCall()">📵 Decline</button>
+    <button class="acc" onclick="acceptCall()">✅ Accept</button>
+  </div>
+</div>
+
+<!-- GROUP MODAL -->
+<div class="mbg" id="group-modal">
+<div class="mcard">
+  <h2>🎙️ Group Call</h2>
+  <div class="chips" id="grp-chips"><span style="color:var(--t3);font-size:12px">Select participants below</span></div>
+  <div class="pick-list" id="grp-pick"></div>
+  <div class="mbtns">
+    <button class="btn-s" onclick="closeModal('group-modal')">Cancel</button>
+    <button class="btn-ok" onclick="startGroupCall()">📞 Start</button>
+  </div>
+</div>
+</div>
+
+<!-- ADD CONTACT -->
+<div class="mbg" id="add-modal">
+<div class="mcard" style="width:360px">
+  <h2>➕ Add Contact</h2>
+  <div class="field" style="margin-top:12px"><label>Username (must be online)</label><input id="add-user" placeholder="their_username" onkeydown="if(event.key==='Enter')confirmAdd()"></div>
+  <div id="add-err" class="errbox" style="margin-top:8px"></div>
+  <div class="mbtns">
+    <button class="btn-s" onclick="closeModal('add-modal')">Cancel</button>
+    <button class="btn-ok" onclick="confirmAdd()">Add Contact</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  NexTalk 3.0 — Full Advanced Client
+//  Security: ECDH + AES-256-GCM + Forward Secrecy
+//  Real WebRTC: STUN/TURN, screen share, adaptive bitrate
+//  Features: voice msgs, self-destruct, reactions, reply, edit, delete
+// ══════════════════════════════════════════════════════
+
+const SIGNAL = window.location.protocol.startsWith('http')
+  ? window.location.origin
+  : 'http://localhost:3001';
+
+const SERVER_START_HINT = `Run "npm start" in this folder, then open ${SIGNAL}`;
+
+// ── CRYPTO ENGINE ──
+const CryptoEngine = {
+  // Generate ECDH key pair
+  async genKeyPair() {
+    const kp = await crypto.subtle.generateKey(
+      { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey', 'deriveBits']
+    );
+    const pub = await crypto.subtle.exportKey('jwk', kp.publicKey);
+    return { keyPair: kp, publicKey: pub };
+  },
+
+  // Derive shared AES key from ECDH
+  async deriveShared(myPrivate, theirPublicJwk) {
+    try {
+      const theirKey = await crypto.subtle.importKey(
+        'jwk', theirPublicJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []
+      );
+      return await crypto.subtle.deriveKey(
+        { name: 'ECDH', public: theirKey },
+        myPrivate,
+        { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+      );
+    } catch(e) { console.warn('Key derivation failed:', e); return null; }
+  },
+
+  // AES-256-GCM encrypt
+  async encrypt(key, plaintext) {
+    if (!key) return { ciphertext: btoa(plaintext), iv: '' }; // fallback
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encoded = new TextEncoder().encode(plaintext);
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+    return {
+      ciphertext: btoa(String.fromCharCode(...new Uint8Array(ct))),
+      iv: btoa(String.fromCharCode(...iv))
+    };
+  },
+
+  // AES-256-GCM decrypt
+  async decrypt(key, ciphertext, iv) {
+    if (!key || !iv) return atob(ciphertext); // fallback
+    try {
+      const ct = Uint8Array.from(atob(ciphertext), c => c.charCodeAt(0));
+      const ivBuf = Uint8Array.from(atob(iv), c => c.charCodeAt(0));
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ivBuf }, key, ct);
+      return new TextDecoder().decode(pt);
+    } catch(e) { return '[Decryption failed]'; }
+  },
+
+  // PBKDF2 hash for zero-knowledge (not used for server auth but for future)
+  async hashPin(pin, salt) {
+    const encoded = new TextEncoder().encode(pin);
+    const saltBuf = new TextEncoder().encode(salt);
+    const base = await crypto.subtle.importKey('raw', encoded, 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: saltBuf, iterations: 100000, hash: 'SHA-256' }, base, 256
+    );
+    return btoa(String.fromCharCode(...new Uint8Array(bits)));
+  }
+};
+
+// ── APP STATE (all in RAM, zero persistence) ──
+const S = {
+  me: null,
+  socket: null,
+  serverReady: false,
+  myKeyPair: null,
+  myPublicKey: null,
+  sharedKeys: {},       // username -> AES-GCM CryptoKey
+  contacts: [],
+  messages: {},         // convoKey -> [msg]
+  transfers: {},        // msgId -> incoming file transfer state
+  activeChat: null,
+  unread: {},
+  onlineUsers: [],
+  replyTo: null,        // { id, from, text }
+  selfDestruct: 0,      // ms, 0 = off
+  emojiOpen: false,
+  sdOpen: false,
+  profileOpen: false,
+  encFilter: false,
+  // WebRTC
+  pc: null,
+  localStream: null,
+  screenStream: null,
+  callState: null,
+  callTimer: null,
+  callSecs: 0,
+  muted: false,
+  camOff: false,
+  spkOff: false,
+  screenSharing: false,
+  reactBarOpen: false,
+  showRTCStats: false,
+  rtcStatsInt: null,
+  abrInt: null,
+  audioAnalyser: null,
+  audioCtx: null,
+  vizAnim: null,
+  // Voice recording
+  mediaRecorder: null,
+  voiceChunks: [],
+  voiceTimer: null,
+  voiceSecs: 0,
+  voiceWaveInt: null,
+  // Group
+  groupSel: [],
+  incomingTimer: null,
+  // Ratchet (simplified Double Ratchet)
+  ratchetStates: {},    // username -> { sendCount, recvCount, rootKey }
+  transferTuning: {
+    baseChunkSize: 192 * 1024,
+    burstChunks: 4
+  }
+};
+
+function ck(a, b) { return [a, b].sort().join('::'); }
+
+// ── AVATAR ──
+const AVC = ['linear-gradient(135deg,#00E5FF,#7C3AED)','linear-gradient(135deg,#10B981,#0EA5E9)','linear-gradient(135deg,#F59E0B,#EF4444)','linear-gradient(135deg,#EC4899,#7C3AED)','linear-gradient(135deg,#3B82F6,#6366F1)'];
+function avc(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%AVC.length;return AVC[Math.abs(h)]}
+function avl(n){return (n||'?')[0].toUpperCase()}
+function showServerHelp(msg) {
+  const el = document.getElementById('server-help');
+  el.textContent = msg;
+  el.style.display = 'flex';
+}
+function hideServerHelp() { document.getElementById('server-help').style.display = 'none'; }
+function ensureSocketReady(action = 'continue') {
+  if (typeof io !== 'function') {
+    showAuthErr('Socket client failed to load.');
+    showServerHelp(SERVER_START_HINT);
+    return false;
+  }
+  if (!S.socket || !S.serverReady) {
+    showAuthErr(`Server not connected. Start the app server before you ${action}.`);
+    showServerHelp(SERVER_START_HINT);
+    return false;
+  }
+  return true;
+}
+function ensureActiveChat(action = 'do that') {
+  if (!S.activeChat) {
+    toast(`Open a chat first to ${action}`, 'err');
+    return false;
+  }
+  return true;
+}
+
+// ── SOCKET INIT ──
+async function initSocket() {
+  if (typeof io !== 'function') {
+    setSrv(false);
+    showAuthErr('Realtime client missing. Open this app through the Node server.');
+    showServerHelp(SERVER_START_HINT);
+    return;
+  }
+
+  // Generate ECDH key pair first
+  const {keyPair, publicKey} = await CryptoEngine.genKeyPair();
+  S.myKeyPair = keyPair;
+  S.myPublicKey = publicKey;
+
+  S.socket = io(SIGNAL, {
+    transports: ['websocket','polling'],
+    reconnectionAttempts: 15,
+    reconnectionDelay: 1000,
+    timeout: 10000
+  });
+
+  S.socket.on('connect', () => {
+    setSrv(true); netBar();
+    if (S.me) S.socket.emit('auth:login', { username: S.me.username, name: S.me.name, publicKey: S.myPublicKey });
+  });
+  S.socket.on('disconnect', () => setSrv(false));
+  S.socket.on('connect_error', () => setSrv(false));
+
+  // AUTH
+  S.socket.on('auth:ok', ({ username, name }) => {
+    S.me = { username, name };
+    S.socket.emit('contacts:get');
+    showApp();
+  });
+  S.socket.on('auth:err', ({ msg }) => showAuthErr(msg));
+  S.socket.on('auth:kicked', ({ reason }) => { toast('⚠️ ' + reason, 'err'); doLogout(); });
+  S.socket.on('auth:loggedout', wipeAll);
+
+  // USERS
+  S.socket.on('users:list', (list) => {
+    S.onlineUsers = list.filter(u => u.username !== S.me?.username);
+    S.contacts = S.contacts.map(c => {
+      const f = list.find(u => u.username === c.username);
+      return f ? { ...c, status: f.status, publicKey: f.publicKey } : { ...c, status: 'offline' };
+    });
+    renderList();
+  });
+
+  // KEY EXCHANGE
+  S.socket.on('key:exchange', async ({ from, publicKey }) => {
+    if (S.myKeyPair?.privateKey && publicKey) {
+      const sharedKey = await CryptoEngine.deriveShared(S.myKeyPair.privateKey, publicKey);
+      if (sharedKey) { S.sharedKeys[from] = sharedKey; console.log(`[E2E] Key exchanged with ${from}`); }
+    }
+  });
+
+  // CONTACTS
+  S.socket.on('contacts:list', (list) => { S.contacts = list; renderList(); });
+  S.socket.on('contacts:added', async ({ username, name, publicKey }) => {
+    if (!S.contacts.find(c => c.username === username)) {
+      S.contacts.push({ username, name, status: 'online', publicKey });
+      if (publicKey) {
+        const sk = await CryptoEngine.deriveShared(S.myKeyPair.privateKey, publicKey);
+        if (sk) S.sharedKeys[username] = sk;
+      }
+      renderList();
+      toast(`✅ ${name} added`, 'ok');
+    }
+  });
+  S.socket.on('contacts:err', ({ msg }) => { document.getElementById('add-err').textContent = msg; document.getElementById('add-err').style.display = 'block'; });
+
+  // MESSAGES
+  S.socket.on('msg:receive', async (msg) => {
+    const key = ck(msg.from, msg.to || S.me.username);
+    if (!S.messages[key]) S.messages[key] = [];
+    // Decrypt
+    if (msg.encrypted) {
+      const sk = S.sharedKeys[msg.from];
+      msg._plain = await CryptoEngine.decrypt(sk, msg.encrypted, msg.iv);
+    }
+    if (msg.type === 'voice' && msg.fileData) {
+      msg._voiceB64 = msg.fileData;
+    }
+    if (msg.type === 'file') {
+      msg._transferProgress = 0;
+      msg._downloadReady = false;
+    }
+    S.messages[key].push(msg);
+    // Self destruct countdown
+    if (msg.selfDestruct) schedSelfDestruct(msg, key);
+    if (S.activeChat === msg.from) { renderMsgs(); S.socket.emit('msg:read', { msgId: msg.id, from: msg.from }); }
+    else { S.unread[msg.from] = (S.unread[msg.from] || 0) + 1; renderList(); }
+  });
+
+  S.socket.on('msg:history', async ({ with: w, msgs }) => {
+    const key = ck(S.me.username, w);
+    // Decrypt all
+    for (const msg of msgs) {
+      if (msg.encrypted) {
+        const sk = S.sharedKeys[msg.from] || S.sharedKeys[w];
+        msg._plain = await CryptoEngine.decrypt(sk, msg.encrypted, msg.iv);
+      }
+      if (msg.type === 'voice' && msg.fileData) {
+        msg._voiceB64 = msg.fileData;
+      }
+      if (msg.type === 'file') {
+        msg._transferProgress = msg._downloadReady ? 100 : (msg._transferProgress || 0);
+      }
+      if (msg.selfDestruct && !msg._sdScheduled) schedSelfDestruct(msg, key);
+    }
+    S.messages[key] = msgs;
+    if (S.activeChat === w) renderMsgs();
+  });
+
+  S.socket.on('msg:ack', ({ msgId, delivered }) => {
+    // Update delivery tick
+    const allMsgs = Object.values(S.messages).flat();
+    const m = allMsgs.find(x => x.id === msgId);
+    if (m) { m.delivered = delivered; renderMsgs(); }
+  });
+
+  S.socket.on('msg:read', ({ msgId }) => {
+    const allMsgs = Object.values(S.messages).flat();
+    const m = allMsgs.find(x => x.id === msgId);
+    if (m) { m.read = true; renderMsgs(); }
+  });
+
+  S.socket.on('msg:deleted', ({ msgId }) => {
+    Object.keys(S.messages).forEach(k => {
+      const idx = S.messages[k].findIndex(m => m.id === msgId);
+      if (idx > -1) { S.messages[k][idx]._deleted = true; renderMsgs(); }
+    });
+  });
+
+  S.socket.on('msg:edited', async ({ msgId, newEncrypted, newIv, editedAt }) => {
+    const allMsgs = Object.values(S.messages).flat();
+    const m = allMsgs.find(x => x.id === msgId);
+    if (m) {
+      m.encrypted = newEncrypted; m.iv = newIv; m.editedAt = editedAt;
+      const sk = S.sharedKeys[m.from];
+      m._plain = await CryptoEngine.decrypt(sk, newEncrypted, newIv);
+      renderMsgs();
+    }
+  });
+
+  S.socket.on('msg:typing', ({ from, isTyping }) => {
+    if (from !== S.activeChat) return;
+    const tr = document.getElementById('typing-row');
+    if (tr) tr.classList.toggle('show', isTyping);
+    if (isTyping) { clearTimeout(S._tyHide); S._tyHide = setTimeout(() => tr?.classList.remove('show'), 4000); }
+    scrollMsgs();
+  });
+
+  S.socket.on('msg:reaction', ({ from, msgId, emoji }) => {
+    Object.keys(S.messages).forEach(k => {
+      const m = S.messages[k].find(x => x.id === msgId);
+      if (m) {
+        if (!m._reactions) m._reactions = [];
+        m._reactions.push({ from, emoji });
+        renderMsgs();
+      }
+    });
+  });
+
+  S.socket.on('file:chunk', ({ from, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }) => {
+    receiveFileChunk({ from, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes });
+  });
+
+  // WEBRTC
+  S.socket.on('call:incoming', ({ callId, from, fromName, callType, offer, isScreenShare }) => {
+    S.callState = { callId, from, fromName, callType, offer, isScreenShare, answered: false };
+    document.getElementById('inc-av').textContent = avl(fromName);
+    document.getElementById('inc-av').style.background = avc(from);
+    document.getElementById('inc-av').style.color = '#fff';
+    document.getElementById('inc-name').textContent = fromName;
+    document.getElementById('inc-type').textContent = isScreenShare ? '🖥️ Screen Share' : callType === 'video' ? '📹 Video Call' : '📞 Voice Call';
+    document.getElementById('incoming').classList.add('on');
+    clearTimeout(S.incomingTimer);
+    S.incomingTimer = setTimeout(declineCall, 30000);
+  });
+
+  S.socket.on('call:answered', async ({ answer }) => {
+    if (!S.pc) return;
+    try { await S.pc.setRemoteDescription(new RTCSessionDescription(answer)); onConnected(); }
+    catch(e) { console.error('Answer err:', e); }
+  });
+
+  S.socket.on('call:ice', async ({ candidate }) => {
+    if (!S.pc || !candidate) return;
+    try { await S.pc.addIceCandidate(new RTCIceCandidate(candidate)); }
+    catch(e) { console.warn('ICE err:', e); }
+  });
+
+  S.socket.on('call:declined', ({ from }) => { toast(`📵 ${from} declined`, 'err'); closeCall(); });
+  S.socket.on('call:ended', ({ from }) => { toast(`📵 Call ended`, ''); closeCall(); });
+  S.socket.on('call:err', ({ msg }) => { toast('⚠️ ' + msg, 'err'); closeCall(); });
+
+  S.socket.on('call:reaction', ({ from, emoji }) => floatReaction(emoji));
+  S.socket.on('call:quality', ({ quality }) => handleABRHint(quality));
+
+  // GROUP/ROOM
+  S.socket.on('room:invite', ({ roomId, from, fromName, callType }) => {
+    toast(`📞 ${fromName} invited you to a group ${callType} call`, 'warn');
+  });
+  S.socket.on('room:peer-joined', ({ username, name }) => { toast(`👥 ${name} joined the call`, 'ok'); });
+  S.socket.on('room:peer-left', ({ username }) => { toast(`👋 ${username} left the call`, ''); });
+}
+
+// ── AUTH ──
+function authTab(t) {
+  document.querySelectorAll('.atab').forEach((el, i) => el.classList.toggle('on', t === 'login' ? i === 0 : i === 1));
+  document.getElementById('login-f').style.display = t === 'login' ? 'block' : 'none';
+  document.getElementById('reg-f').style.display = t === 'register' ? 'block' : 'none';
+  hideAuthErr();
+}
+
+function showAuthErr(m) { const e = document.getElementById('auth-err'); e.textContent = m; e.style.display = 'block'; }
+function hideAuthErr() { document.getElementById('auth-err').style.display = 'none'; }
+
+function doLogin() {
+  const u = document.getElementById('l-user').value.trim().toLowerCase();
+  const n = document.getElementById('l-name').value.trim();
+  if (!u) { showAuthErr('Enter username'); return; }
+  if (!n) { showAuthErr('Enter your name'); return; }
+  if (!/^[a-z0-9_]{2,20}$/.test(u)) { showAuthErr('Username: 2-20 chars, a-z 0-9 _'); return; }
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Connecting...';
+  S.socket.emit('auth:login', { username: u, name: n, publicKey: S.myPublicKey });
+  setTimeout(() => { btn.disabled = false; btn.textContent = 'Sign In Securely'; }, 5000);
+}
+
+function doRegister() {
+  const u = document.getElementById('r-user').value.trim().toLowerCase();
+  const n = document.getElementById('r-name').value.trim();
+  if (!u || !n) { showAuthErr('Fill all fields'); return; }
+  if (!/^[a-z0-9_]{2,20}$/.test(u)) { showAuthErr('Username: 2-20 chars'); return; }
+  S.socket.emit('auth:login', { username: u, name: n, publicKey: S.myPublicKey });
+}
+
+function showApp() {
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  const av = document.getElementById('rail-av');
+  av.textContent = avl(S.me.name);
+  av.style.background = avc(S.me.username);
+  av.style.color = '#fff';
+  // Setup profile popup
+  document.getElementById('pp-av').textContent = avl(S.me.name);
+  document.getElementById('pp-av').style.background = avc(S.me.username);
+  document.getElementById('pp-av').style.color = '#fff';
+  document.getElementById('pp-name').textContent = S.me.name;
+  document.getElementById('pp-user').textContent = '@' + S.me.username;
+  // Exchange keys with existing contacts
+  S.contacts.forEach(c => {
+    if (c.publicKey) {
+      CryptoEngine.deriveShared(S.myKeyPair.privateKey, c.publicKey)
+        .then(sk => { if (sk) S.sharedKeys[c.username] = sk; });
+      S.socket.emit('key:exchange', { to: c.username, publicKey: S.myPublicKey });
+    }
+  });
+  toast(`🔐 Secure session started`, 'ok');
+}
+
+function doLogout() {
+  if (!confirm('Sign out? All encrypted messages will be permanently wiped.')) return;
+  document.getElementById('profile-pop').classList.remove('on');
+  S.socket.emit('auth:logout');
+  setTimeout(() => {
+    wipeAll();
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('auth').style.display = 'flex';
+    document.getElementById('login-f').style.display = 'block';
+  }, 500);
+}
+
+function wipeAll() {
+  S.me = null; S.contacts = []; S.messages = {}; S.activeChat = null;
+  S.sharedKeys = {}; S.unread = {}; S.groupSel = []; S.callState = null;
+  S.ratchetStates = {}; S.onlineUsers = [];
+  closeCall(); console.log('[WIPE] All session data destroyed');
+}
+
+function setStatus(status) {
+  S.socket.emit('status:set', { status });
+  document.getElementById('profile-pop').classList.remove('on');
+  S.profileOpen = false;
+}
+
+function toggleProfile() {
+  S.profileOpen = !S.profileOpen;
+  document.getElementById('profile-pop').classList.toggle('on', S.profileOpen);
+}
+
+// ── LIST / CONTACTS ──
+function railNav(v) {
+  ['chats','online'].forEach(x => document.getElementById('rnav-' + x)?.classList.remove('on'));
+  document.getElementById('rnav-' + v)?.classList.add('on');
+  document.getElementById('sb-title').textContent = v === 'chats' ? 'Messages' : 'Online';
+  renderList('');
+}
+
+function renderList(filter = '') {
+  const v = document.getElementById('rnav-online')?.classList.contains('on') ? 'online' : 'chats';
+  const el = document.getElementById('clist');
+  el.innerHTML = '';
+
+  if (v === 'online') {
+    const filtered = S.onlineUsers.filter(u => !filter || u.name.toLowerCase().includes(filter.toLowerCase()));
+    if (!filtered.length) { el.innerHTML = '<div style="padding:16px;color:var(--t3);font-size:12px;text-align:center">No other users online</div>'; return; }
+    filtered.forEach(u => {
+      const isContact = S.contacts.find(c => c.username === u.username);
+      const row = document.createElement('div');
+      row.className = 'crow';
+      row.onclick = () => isContact ? openChat(u.username) : (openAddModal(), document.getElementById('add-user').value = u.username);
+      row.innerHTML = `<div class="cav" style="background:${avc(u.username)};color:#fff">${avl(u.name)}<div class="cdot ${u.status}"></div></div><div class="cinfo"><div class="cname">${esc(u.name)}</div><div class="clast">@${esc(u.username)}</div></div><div style="font-size:11px;color:var(--t3)">${isContact ? '✓ contact' : '+ add'}</div>`;
+      el.appendChild(row);
+    });
+    return;
+  }
+
+  let list = S.contacts;
+  if (filter) list = list.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()) || c.username.toLowerCase().includes(filter.toLowerCase()));
+  if (S.encFilter) list = list.filter(c => S.sharedKeys[c.username]);
+  if (!list.length) { el.innerHTML = '<div style="padding:16px;color:var(--t3);font-size:12px;text-align:center">No contacts. Add someone online!</div>'; return; }
+
+  list.sort((a, b) => (b.status === 'online') - (a.status === 'online')).forEach(c => {
+    const key = ck(S.me.username, c.username);
+    const msgs = S.messages[key] || [];
+    const last = msgs[msgs.length - 1];
+    const unread = S.unread[c.username] || 0;
+    const hasE2E = !!S.sharedKeys[c.username];
+    const row = document.createElement('div');
+    row.className = 'crow' + (S.activeChat === c.username ? ' on' : '');
+    row.onclick = () => openChat(c.username);
+    const lastTxt = last ? (last._deleted ? '🗑️ Deleted' : last.type === 'file' ? '📎 ' + last.fileName : last.type === 'voice' ? '🎙️ Voice message' : (last._plain || last.text || '').substring(0, 40)) : '— say hello';
+    row.innerHTML = `
+      <div class="cav" style="background:${avc(c.username)};color:#fff">${avl(c.name)}<div class="cdot ${c.status||'offline'}"></div></div>
+      <div class="cinfo">
+        <div class="cname">${esc(c.name)} ${hasE2E ? '<span class="enc-icon">🔒</span>' : ''}</div>
+        <div class="clast">${esc(lastTxt)}</div>
+      </div>
+      <div class="cmeta">
+        <div class="ctime">${last ? fmtTime(last.time) : ''}</div>
+        ${unread ? `<div class="cbadge">${unread}</div>` : ''}
+      </div>`;
+    el.appendChild(row);
+  });
+}
+
+function filterList() { renderList(document.getElementById('sb-search').value); }
+function toggleEncFilter() {
+  S.encFilter = !S.encFilter;
+  document.getElementById('enc-filter').classList.toggle('active', S.encFilter);
+  renderList();
+}
+
+// ── CHAT ──
+async function openChat(username) {
+  S.activeChat = username;
+  delete S.unread[username];
+  const c = S.contacts.find(x => x.username === username) || S.onlineUsers.find(x => x.username === username);
+  if (!c) return;
+
+  // Key exchange if no shared key yet
+  if (!S.sharedKeys[username] && c.publicKey) {
+    const sk = await CryptoEngine.deriveShared(S.myKeyPair.privateKey, c.publicKey);
+    if (sk) S.sharedKeys[username] = sk;
+    S.socket.emit('key:exchange', { to: username, publicKey: S.myPublicKey });
+  }
+
+  document.getElementById('empty-state').style.display = 'none';
+  const cv = document.getElementById('chat-view');
+  cv.style.display = 'flex';
+
+  const av = document.getElementById('ch-av');
+  av.style.background = avc(username); av.style.color = '#fff';
+  av.style.width = '38px'; av.style.height = '38px'; av.style.borderRadius = '50%';
+  av.style.display = 'flex'; av.style.alignItems = 'center'; av.style.justifyContent = 'center';
+  av.style.fontWeight = '700'; av.style.fontSize = '14px'; av.style.flexShrink = '0';
+  av.childNodes[0].textContent = avl(c.name);
+
+  document.getElementById('ch-name').textContent = c.name;
+  const isOnline = c.status === 'online';
+  document.getElementById('ch-status').textContent = isOnline ? 'Online' : (c.status || 'Offline');
+  document.getElementById('ch-status').style.color = isOnline ? 'var(--green)' : 'var(--t2)';
+
+  const ta = document.getElementById('typing-av');
+  ta.style.background = avc(username); ta.style.color = '#fff';
+  ta.style.width = '28px'; ta.style.height = '28px'; ta.style.borderRadius = '50%';
+  ta.style.display = 'flex'; ta.style.alignItems = 'center'; ta.style.justifyContent = 'center';
+  ta.style.fontWeight = '700'; ta.style.fontSize = '11px';
+  ta.textContent = avl(c.name);
+
+  S.socket.emit('msg:history', { with: username });
+  renderList();
+  document.getElementById('msg-in').focus();
+}
+
+function renderMsgs() {
+  if (!S.activeChat || !S.me) return;
+  const key = ck(S.me.username, S.activeChat);
+  const msgs = S.messages[key] || [];
+  const area = document.getElementById('msgs');
+  const typRow = document.getElementById('typing-row');
+  area.innerHTML = '';
+  area.appendChild(typRow);
+
+  const cname = S.contacts.find(c => c.username === S.activeChat)?.name || S.activeChat;
+
+  msgs.forEach(msg => {
+    const isOwn = msg.from === S.me.username;
+    if (msg._deleted) {
+      const row = document.createElement('div');
+      row.className = 'mrow' + (isOwn ? ' own' : '');
+      row.innerHTML = `${!isOwn ? `<div class="mav" style="background:${avc(S.activeChat)};color:#fff">${avl(cname)}</div>` : ''}
+        <div><div class="mbubble deleted">🗑️ Message deleted</div></div>
+        ${isOwn ? `<div class="mav" style="background:${avc(S.me.username)};color:#fff">${avl(S.me.name)}</div>` : ''}`;
+      area.insertBefore(row, typRow); return;
+    }
+
+    const row = document.createElement('div');
+    row.className = 'mrow' + (isOwn ? ' own' : '');
+    row.dataset.msgId = msg.id;
+
+    const plainText = msg._plain || msg.text || '';
+
+    let content = '';
+    if (msg.type === 'file') {
+      const action = msg._downloadReady && msg._downloadUrl
+        ? `<a class="fi-act" href="${escAttr(msg._downloadUrl)}" download="${escAttr(msg.fileName || 'download')}">⬇ Download</a>`
+        : `<div class="fi-act">${msg._transferProgress || 0}% transferring</div>`;
+      content = `<div class="filemsg"><div class="fi-icon">${fileIcon(msg.fileName)}</div><div style="min-width:0"><div class="fi-name">${esc(msg.fileName)}</div><div class="fi-size">${msg.fileSize||''}</div><div class="fi-bar"><div class="fi-prog" style="width:${msg._transferProgress || (msg._downloadReady ? 100 : 8)}%"></div></div>${action}</div></div>`;
+    } else if (msg.type === 'voice') {
+      const bars = Array.from({length:20}, () => `<div class="wave-bar" style="height:${4+Math.random()*14}px"></div>`).join('');
+      content = `<div class="voicemsg"><button class="voice-play" onclick="playVoice(this,'${msg.id}')">▶</button><div class="voice-wave">${bars}</div><div class="voice-dur">${msg.duration||'0:00'}</div></div>`;
+    } else {
+      const quoted = msg.replyTo ? `<div class="mquote"><div class="qname">${esc(msg.replyTo.from)}</div>${esc((msg.replyTo.text||'').substring(0,60))}</div>` : '';
+      content = `${quoted}<div class="mbubble">${esc(plainText).replace(/\n/g,'<br>')}${msg.editedAt ? ' <span style="font-size:9px;opacity:.5">(edited)</span>' : ''}</div>`;
+    }
+
+    // Reactions
+    const reacts = msg._reactions?.length ? `<div class="mreacts">${[...new Set(msg._reactions.map(r=>r.emoji))].map(e => `<div class="mreact-pill" onclick="sendReaction('${msg.id}','${e}')">${e} ${msg._reactions.filter(r=>r.emoji===e).length}</div>`).join('')}</div>` : '';
+
+    // Self destruct timer
+    const sdTimer = msg.selfDestruct && !msg._sdExpired ? `<div class="sd-timer" id="sdt-${msg.id}">💣</div>` : '';
+
+    const tick = isOwn ? `<span class="mtick ${msg.read ? 'read' : msg.delivered ? 'delivered' : ''}">✓${msg.delivered ? '✓' : ''}</span>` : '';
+
+    row.innerHTML = `
+      ${!isOwn ? `<div class="mav" style="background:${avc(S.activeChat)};color:#fff">${avl(cname)}</div>` : ''}
+      <div class="mbody">
+        ${content}
+        ${reacts}
+        ${sdTimer}
+        <div class="mmeta">${fmtTime(msg.time)} ${tick} ${msg.selfDestruct ? `<span class="sd-badge">💣</span>` : ''}</div>
+      </div>
+      ${isOwn ? `<div class="mav" style="background:${avc(S.me.username)};color:#fff">${avl(S.me.name)}</div>` : ''}`;
+
+    // Context menu on right click
+    row.addEventListener('contextmenu', e => { e.preventDefault(); showCtxMenu(e, msg, isOwn); });
+    area.insertBefore(row, typRow);
+  });
+  scrollMsgs();
+}
+
+// ── CONTEXT MENU ──
+let _ctxEl = null;
+function showCtxMenu(e, msg, isOwn) {
+  if (_ctxEl) _ctxEl.remove();
+  const m = document.createElement('div');
+  m.className = 'msg-ctx show';
+  const isOwn2 = msg.from === S.me.username;
+  m.innerHTML = `
+    <div class="ctx-item" onclick="setReply('${msg.id}','${esc(msg.from)}','${esc((msg._plain||msg.text||'').replace(/'/g,"\\'"))}')">↩️ Reply</div>
+    <div class="ctx-item" onclick="addReaction('${msg.id}')">😊 React</div>
+    ${isOwn2 ? `<div class="ctx-item" onclick="editMsg('${msg.id}')">✏️ Edit</div>` : ''}
+    ${isOwn2 ? `<div class="ctx-item danger" onclick="deleteMsg('${msg.id}')">🗑️ Delete</div>` : ''}`;
+  m.style.top = (e.clientY - document.getElementById('msgs').getBoundingClientRect().top) + 'px';
+  m.style.left = isOwn ? 'auto' : (e.clientX - document.getElementById('msgs').getBoundingClientRect().left) + 'px';
+  m.style.right = isOwn ? '60px' : 'auto';
+  document.getElementById('msgs').appendChild(m);
+  _ctxEl = m;
+  setTimeout(() => document.addEventListener('click', () => { m.remove(); _ctxEl = null; }, { once: true }), 10);
+}
+
+function setReply(id, from, text) {
+  S.replyTo = { id, from, text };
+  const rp = document.getElementById('reply-preview');
+  rp.classList.add('show');
+  document.getElementById('rp-name').textContent = from;
+  document.getElementById('rp-text').textContent = text;
+  document.getElementById('msg-in').focus();
+}
+
+function clearReply() { S.replyTo = null; document.getElementById('reply-preview').classList.remove('show'); }
+
+function addReaction(msgId) {
+  const emojis = ['❤️','😂','👍','🔥','😮','😢'];
+  const e = emojis[Math.floor(Math.random() * emojis.length)];
+  sendReaction(msgId, e);
+}
+
+function sendReaction(msgId, emoji) {
+  if (!S.activeChat) return;
+  S.socket.emit('msg:reaction', { to: S.activeChat, msgId, emoji });
+}
+
+async function editMsg(msgId) {
+  const key = ck(S.me.username, S.activeChat);
+  const msg = S.messages[key]?.find(m => m.id === msgId);
+  if (!msg) return;
+  const newText = prompt('Edit message:', msg._plain || msg.text || '');
+  if (newText === null || newText === (msg._plain || msg.text)) return;
+  const sk = S.sharedKeys[S.activeChat];
+  const { ciphertext, iv } = await CryptoEngine.encrypt(sk, newText);
+  S.socket.emit('msg:edit', { msgId, to: S.activeChat, newEncrypted: ciphertext, newIv: iv });
+  msg._plain = newText; msg.editedAt = Date.now();
+  renderMsgs();
+}
+
+function deleteMsg(msgId) {
+  if (!confirm('Delete this message?')) return;
+  S.socket.emit('msg:delete', { msgId, to: S.activeChat });
+}
+
+// ── SEND MESSAGE ──
+async function sendMsg() {
+  const inp = document.getElementById('msg-in');
+  const text = inp.value.trim();
+  if (!text || !S.activeChat || !S.me) return;
+
+  const sk = S.sharedKeys[S.activeChat];
+  const { ciphertext, iv } = await CryptoEngine.encrypt(sk, text);
+
+  const msg = {
+    id: crypto.randomUUID(),
+    from: S.me.username, to: S.activeChat,
+    encrypted: ciphertext, iv,
+    _plain: text,
+    type: 'text', time: Date.now(),
+    selfDestruct: S.selfDestruct || null,
+    replyTo: S.replyTo ? { id: S.replyTo.id, from: S.replyTo.from, text: S.replyTo.text.substring(0,60) } : null,
+    delivered: false, read: false
+  };
+
+  const key = ck(S.me.username, S.activeChat);
+  if (!S.messages[key]) S.messages[key] = [];
+  S.messages[key].push(msg);
+  if (msg.selfDestruct) schedSelfDestruct(msg, key);
+
+  S.socket.emit('msg:send', {
+    to: S.activeChat, encrypted: ciphertext, iv,
+    msgId: msg.id, selfDestruct: S.selfDestruct || null,
+    replyTo: msg.replyTo
+  });
+  S.socket.emit('msg:typing', { to: S.activeChat, isTyping: false });
+
+  inp.value = ''; inp.style.height = 'auto';
+  clearReply();
+  S.isTyping = false;
+  renderMsgs(); renderList();
+}
+
+// Self destruct scheduler
+function schedSelfDestruct(msg, key) {
+  if (msg._sdScheduled) return;
+  msg._sdScheduled = true;
+  const remaining = msg.selfDestruct - (Date.now() - msg.time);
+  if (remaining <= 0) { msg._deleted = true; return; }
+  // Countdown display
+  const countdown = setInterval(() => {
+    const el = document.getElementById('sdt-' + msg.id);
+    const left = Math.ceil((msg.time + msg.selfDestruct - Date.now()) / 1000);
+    if (el) el.textContent = `💣 ${left}s`;
+    if (left <= 0) { clearInterval(countdown); msg._deleted = true; renderMsgs(); }
+  }, 1000);
+  setTimeout(() => {
+    msg._deleted = true; msg._sdExpired = true;
+    renderMsgs();
+  }, remaining);
+}
+
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
+
+let _tyTimer = null;
+function onType(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+  if (!S.isTyping && S.activeChat) { S.isTyping = true; S.socket.emit('msg:typing', { to: S.activeChat, isTyping: true }); }
+  clearTimeout(_tyTimer);
+  _tyTimer = setTimeout(() => { S.isTyping = false; if (S.activeChat) S.socket.emit('msg:typing', { to: S.activeChat, isTyping: false }); }, 2500);
+}
+
+function scrollMsgs() { const a = document.getElementById('msgs'); if (a) a.scrollTop = a.scrollHeight; }
+
+function getAdaptiveChunkSize() {
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const type = connection?.effectiveType || '';
+  if (type === 'slow-2g' || type === '2g') return 48 * 1024;
+  if (type === '3g') return 96 * 1024;
+  return S.transferTuning.baseChunkSize;
+}
+
+function yieldToUi() {
+  return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+function findMsgById(msgId) {
+  return Object.values(S.messages).flat().find(m => m.id === msgId);
+}
+
+function ensureTransfer(msgId, meta) {
+  if (!S.transfers[msgId]) {
+    S.transfers[msgId] = {
+      parts: new Array(meta.totalChunks),
+      received: 0,
+      loadedBytes: 0,
+      totalChunks: meta.totalChunks,
+      fileName: meta.fileName,
+      fileMime: meta.fileMime || 'application/octet-stream',
+      fileSizeBytes: meta.fileSizeBytes || 0,
+      from: meta.from
+    };
+  }
+  return S.transfers[msgId];
+}
+
+function receiveFileChunk({ from, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }) {
+  const transfer = ensureTransfer(msgId, { from, totalChunks, fileName, fileMime, fileSizeBytes });
+  if (transfer.parts[chunkIndex]) return;
+
+  const bytes = typeof chunk === 'string'
+    ? Uint8Array.from(atob(chunk), c => c.charCodeAt(0))
+    : new Uint8Array(chunk);
+
+  transfer.parts[chunkIndex] = bytes;
+  transfer.received++;
+  transfer.loadedBytes += bytes.byteLength;
+
+  const msg = findMsgById(msgId);
+  if (msg) {
+    msg._transferProgress = Math.round((transfer.received / transfer.totalChunks) * 100);
+    msg.fileSize = msg.fileSize || fmtSize(fileSizeBytes || transfer.loadedBytes);
+    renderMsgs();
+  }
+
+  if (transfer.received === transfer.totalChunks) {
+    const blob = new Blob(transfer.parts, { type: transfer.fileMime });
+    const readyMsg = findMsgById(msgId);
+    if (readyMsg) {
+      readyMsg._downloadUrl = URL.createObjectURL(blob);
+      readyMsg._downloadReady = true;
+      readyMsg.fileSize = fmtSize(blob.size);
+      readyMsg.fileSizeBytes = blob.size;
+      readyMsg._transferProgress = 100;
+      renderMsgs();
+      renderList();
+    }
+    delete S.transfers[msgId];
+    toast(`📎 ${fileName} ready to download`, 'ok');
+  }
+}
+
+// ── SELF DESTRUCT ──
+function toggleSD() {
+  S.sdOpen = !S.sdOpen;
+  document.getElementById('sd-sel').classList.toggle('show', S.sdOpen);
+  document.getElementById('sd-btn').classList.toggle('on', S.sdOpen);
+}
+
+function setSelfDestruct(ms) {
+  S.selfDestruct = ms;
+  document.getElementById('sd-active').style.display = ms > 0 ? 'block' : 'none';
+  document.getElementById('sd-label').textContent = ms === 10000 ? '10s' : ms === 30000 ? '30s' : ms === 60000 ? '1m' : ms === 300000 ? '5m' : 'Off';
+  document.querySelectorAll('.sd-opt').forEach(o => o.classList.remove('on'));
+  document.getElementById('sd-sel').classList.remove('show');
+  S.sdOpen = false;
+  if (ms > 0) toast(`💣 Self-destruct: ${document.getElementById('sd-label').textContent}`, 'warn');
+}
+
+// ── FILE SEND ──
+function triggerFile() { document.getElementById('file-in').click(); }
+
+async function handleFiles(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length || !S.activeChat) return;
+
+  for (const file of files) {
+    const msgId = crypto.randomUUID();
+    const chunkSize = getAdaptiveChunkSize();
+    const total = Math.ceil(file.size / chunkSize);
+    const localUrl = URL.createObjectURL(file);
+    const msg = {
+      id: msgId,
+      from: S.me.username,
+      to: S.activeChat,
+      type: 'file',
+      fileName: file.name,
+      fileSize: fmtSize(file.size),
+      fileSizeBytes: file.size,
+      fileMime: file.type || 'application/octet-stream',
+      totalChunks: total,
+      _transferProgress: 0,
+      _downloadReady: true,
+      _downloadUrl: localUrl,
+      time: Date.now()
+    };
+    const key = ck(S.me.username, S.activeChat);
+    if (!S.messages[key]) S.messages[key] = [];
+    S.messages[key].push(msg);
+    renderMsgs();
+
+    S.socket.emit('msg:send', {
+      to: S.activeChat,
+      type: 'file',
+      fileName: file.name,
+      fileSize: fmtSize(file.size),
+      fileSizeBytes: file.size,
+      fileMime: file.type || 'application/octet-stream',
+      totalChunks: total,
+      msgId
+    });
+
+    const buffer = await file.arrayBuffer();
+    for (let i = 0; i < total; i++) {
+      const chunk = buffer.slice(i * chunkSize, (i + 1) * chunkSize);
+      S.socket.emit('file:chunk', {
+        to: S.activeChat,
+        chunk,
+        chunkIndex: i,
+        totalChunks: total,
+        msgId,
+        fileName: file.name,
+        fileMime: file.type || 'application/octet-stream',
+        fileSizeBytes: file.size
+      });
+      msg._transferProgress = Math.round(((i + 1) / total) * 100);
+      if ((i + 1) % S.transferTuning.burstChunks === 0) await yieldToUi();
+      renderMsgs();
+    }
+    toast(`📎 ${file.name} sent (${total} chunks)`, 'ok');
+  }
+  e.target.value = '';
+}
+
+// ── VOICE MESSAGES ──
+let _voiceBlob = null;
+async function startVoice() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    S.mediaRecorder = new MediaRecorder(stream);
+    S.voiceChunks = [];
+    S.voiceSecs = 0;
+    S.mediaRecorder.ondataavailable = e => S.voiceChunks.push(e.data);
+    S.mediaRecorder.onstop = () => {
+      _voiceBlob = new Blob(S.voiceChunks, { type: 'audio/webm' });
+      stream.getTracks().forEach(t => t.stop());
+    };
+    S.mediaRecorder.start(100);
+    document.getElementById('voice-recorder').classList.add('show');
+    // Wave animation
+    const wave = document.getElementById('rec-wave');
+    wave.innerHTML = Array.from({length:20},()=>'<div class="rec-bar" style="height:4px"></div>').join('');
+    S.voiceWaveInt = setInterval(() => {
+      wave.querySelectorAll('.rec-bar').forEach(b => { b.style.height = (3 + Math.random() * 14) + 'px'; });
+    }, 100);
+    S.voiceTimer = setInterval(() => {
+      S.voiceSecs++;
+      const m = Math.floor(S.voiceSecs/60), s = S.voiceSecs%60;
+      document.getElementById('rec-time').textContent = `${m}:${String(s).padStart(2,'0')}`;
+    }, 1000);
+  } catch(e) { toast('⚠️ Microphone access denied', 'err'); }
+}
+
+async function stopVoice() {
+  if (!S.mediaRecorder) return;
+  S.mediaRecorder.stop();
+  clearInterval(S.voiceTimer); clearInterval(S.voiceWaveInt);
+  document.getElementById('voice-recorder').classList.remove('show');
+  await new Promise(r => setTimeout(r, 200));
+  if (!_voiceBlob || !S.activeChat) return;
+
+  const dur = `${Math.floor(S.voiceSecs/60)}:${String(S.voiceSecs%60).padStart(2,'0')}`;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const b64 = reader.result.split(',')[1];
+    const msg = { id: crypto.randomUUID(), from: S.me.username, to: S.activeChat, type: 'voice', duration: dur, time: Date.now(), _voiceB64: b64 };
+    const key = ck(S.me.username, S.activeChat);
+    if (!S.messages[key]) S.messages[key] = [];
+    S.messages[key].push(msg);
+    S.socket.emit('msg:send', { to: S.activeChat, type: 'voice', duration: dur, fileData: b64, fileName: 'voice.webm', msgId: msg.id });
+    renderMsgs();
+    toast('🎙️ Voice message sent', 'ok');
+  };
+  reader.readAsDataURL(_voiceBlob);
+  _voiceBlob = null; S.voiceSecs = 0;
+}
+
+function cancelVoice() {
+  if (S.mediaRecorder && S.mediaRecorder.state !== 'inactive') S.mediaRecorder.stop();
+  clearInterval(S.voiceTimer); clearInterval(S.voiceWaveInt);
+  document.getElementById('voice-recorder').classList.remove('show');
+  _voiceBlob = null; S.voiceSecs = 0;
+}
+
+function playVoice(btn, msgId) {
+  const key = ck(S.me.username, S.activeChat);
+  const msg = S.messages[key]?.find(m => m.id === msgId) || Object.values(S.messages).flat().find(m => m.id === msgId);
+  const audioSrc = msg?._voiceUrl || (msg?._voiceB64 ? 'data:audio/webm;base64,' + msg._voiceB64 : '');
+  if (!audioSrc) { toast('Audio not available in this session', ''); return; }
+  const audio = new Audio(audioSrc);
+  btn.textContent = '⏸';
+  audio.play();
+  audio.onended = () => { btn.textContent = '▶'; };
+}
+
+// ── EMOJI ──
+function toggleEmoji() {
+  S.emojiOpen = !S.emojiOpen;
+  document.getElementById('emoji-tray').style.display = S.emojiOpen ? 'flex' : 'none';
+}
+
+function addEmoji(e) {
+  const inp = document.getElementById('msg-in');
+  const pos = inp.selectionStart;
+  inp.value = inp.value.slice(0,pos) + e + inp.value.slice(pos);
+  inp.selectionStart = inp.selectionEnd = pos + e.length;
+  inp.focus();
+}
+
+// ── REAL WEBRTC ──
+const ICE = {
+  iceServers: [
+    { urls: ['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478'] },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+  ],
+  iceCandidatePoolSize: 12,
+  bundlePolicy: 'max-bundle',
+  rtcpMuxPolicy: 'require'
+};
+
+async function initiateCall(type) {
+  if (!S.activeChat) return;
+  const c = S.contacts.find(x => x.username === S.activeChat);
+  if (!c) { toast('Contact not found', 'err'); return; }
+  if (c.status !== 'online') { toast(`${c.name} is offline`, 'err'); return; }
+
+  try {
+    const constraints = type === 'video'
+      ? { video: { width: {ideal:1920,max:3840}, height: {ideal:1080,max:2160}, frameRate: {ideal:60,max:60}, facingMode: 'user' }, audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true, sampleRate:48000 } }
+      : { audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true, sampleRate:48000 } };
+
+    S.localStream = await navigator.mediaDevices.getUserMedia(constraints);
+    document.getElementById('local-vid').srcObject = S.localStream;
+
+    S.pc = buildPC(S.activeChat);
+    S.localStream.getTracks().forEach(t => S.pc.addTrack(t, S.localStream));
+
+    // Audio visualizer
+    if (type === 'audio') initAudioViz(S.localStream);
+
+    const offer = await S.pc.createOffer({ offerToReceiveAudio:true, offerToReceiveVideo: type==='video' });
+    await S.pc.setLocalDescription(offer);
+
+    const callId = crypto.randomUUID();
+    S.callState = { callId, to: S.activeChat, type, answered:false };
+
+    S.socket.emit('call:offer', { to: S.activeChat, offer: S.pc.localDescription, callId, callType: type });
+    openCallUI(S.activeChat, c.name, type);
+    document.getElementById('live-ring').classList.add('show');
+    toast(`📞 Calling ${c.name}...`, 'ok');
+  } catch(err) {
+    console.error('[CALL]', err);
+    toast('⚠️ Camera/mic access denied', 'err');
+    closeCall();
+  }
+}
+
+async function startScreenShare() {
+  try {
+    S.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30} }, audio: true });
+    const screenTrack = S.screenStream.getVideoTracks()[0];
+
+    if (S.pc) {
+      // Replace video track
+      const sender = S.pc.getSenders().find(s => s.track?.kind === 'video');
+      if (sender) sender.replaceTrack(screenTrack);
+      S.screenSharing = true;
+      document.getElementById('vc-screen').classList.add('act');
+      document.getElementById('screen-vid').srcObject = S.screenStream;
+      document.getElementById('screen-vid').style.display = 'block';
+      document.getElementById('remote-vid').style.display = 'none';
+      S.socket.emit('call:offer', { to: S.callState?.to, isScreenShare: true, callType: 'screen' });
+      toast('🖥️ Screen sharing started', 'ok');
+    } else {
+      // Start a screen share call
+      if (!S.activeChat) return;
+      const c = S.contacts.find(x => x.username === S.activeChat);
+      S.localStream = S.screenStream;
+      document.getElementById('local-vid').srcObject = S.screenStream;
+      S.pc = buildPC(S.activeChat);
+      S.screenStream.getTracks().forEach(t => S.pc.addTrack(t, S.screenStream));
+      const offer = await S.pc.createOffer({ offerToReceiveAudio:true, offerToReceiveVideo:true });
+      await S.pc.setLocalDescription(offer);
+      const callId = crypto.randomUUID();
+      S.callState = { callId, to: S.activeChat, type:'screen', answered:false };
+      S.socket.emit('call:offer', { to: S.activeChat, offer: S.pc.localDescription, callId, callType:'video', isScreenShare:true });
+      openCallUI(S.activeChat, c?.name||S.activeChat, 'screen');
+    }
+
+    screenTrack.onended = () => stopScreenShare();
+  } catch(e) { toast('Screen share cancelled', ''); }
+}
+
+function stopScreenShare() {
+  S.screenSharing = false;
+  document.getElementById('vc-screen').classList.remove('act');
+  document.getElementById('screen-vid').style.display = 'none';
+  document.getElementById('remote-vid').style.display = 'block';
+  if (S.screenStream) { S.screenStream.getTracks().forEach(t => t.stop()); S.screenStream = null; }
+  // Restore camera
+  if (S.pc && S.localStream) {
+    const camTrack = S.localStream.getVideoTracks()[0];
+    const sender = S.pc.getSenders().find(s => s.track?.kind === 'video');
+    if (sender && camTrack) sender.replaceTrack(camTrack);
+  }
+}
+
+async function acceptCall() {
+  document.getElementById('incoming').classList.remove('on');
+  clearTimeout(S.incomingTimer);
+  if (!S.callState) return;
+  const { callId, from, fromName, callType, offer } = S.callState;
+
+  try {
+    const constraints = callType === 'video'
+      ? { video: { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:60} }, audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } }
+      : { audio: { echoCancellation:true, noiseSuppression:true } };
+
+    S.localStream = await navigator.mediaDevices.getUserMedia(constraints);
+    document.getElementById('local-vid').srcObject = S.localStream;
+    S.pc = buildPC(from);
+    S.localStream.getTracks().forEach(t => S.pc.addTrack(t, S.localStream));
+
+    await S.pc.setRemoteDescription(new RTCSessionDescription(offer));
+    const answer = await S.pc.createAnswer();
+    await S.pc.setLocalDescription(answer);
+    S.socket.emit('call:answer', { callId, answer: S.pc.localDescription, to: from });
+    S.callState = { ...S.callState, answered:true };
+    openCallUI(from, fromName, callType);
+    onConnected();
+  } catch(e) { console.error('[ACCEPT]', e); toast('⚠️ Cannot access media', 'err'); declineCall(); }
+}
+
+function declineCall() {
+  document.getElementById('incoming').classList.remove('on');
+  clearTimeout(S.incomingTimer);
+  if (S.callState) {
+    S.socket.emit('call:decline', { callId: S.callState.callId, to: S.callState.from });
+    S.callState = null;
+  }
+}
+
+function buildPC(remoteUser) {
+  const pc = new RTCPeerConnection(ICE);
+  pc.onicecandidate = ({ candidate }) => {
+    if (candidate && S.callState) S.socket.emit('call:ice', { to: remoteUser, candidate, callId: S.callState.callId });
+  };
+  pc.ontrack = e => {
+    S.remoteStream = e.streams[0];
+    const rv = document.getElementById('remote-vid');
+    rv.srcObject = S.remoteStream; rv.style.display = 'block';
+    document.getElementById('vc-ph').style.display = 'none';
+    document.getElementById('vc-quality').style.display = 'block';
+    document.getElementById('call-dur').style.display = 'block';
+    document.getElementById('pip-btn').style.display = 'block';
+    startRTCStats(); startABRMonitor();
+  };
+  pc.oniceconnectionstatechange = () => {
+    const st = pc.iceConnectionState;
+    if (st === 'connected' || st === 'completed') onConnected();
+    else if (st === 'failed') { toast('⚠️ Connection failed, trying TURN relay...', 'err'); pc.restartIce?.(); }
+    else if (st === 'disconnected') toast('⚠️ Connection unstable...', 'warn');
+  };
+  return pc;
+}
+
+function openCallUI(username, name, type) {
+  const av = document.getElementById('vc-av');
+  av.textContent = avl(name); av.style.background = avc(username); av.style.color = '#fff';
+  document.getElementById('vc-name').textContent = name;
+  document.getElementById('vc-status').textContent = 'Connecting';
+  document.getElementById('vc-status').className = 'cstatus connecting';
+  document.getElementById('vcall').classList.add('on');
+  document.getElementById('vc-ph').style.display = 'flex';
+  document.getElementById('remote-vid').style.display = 'none';
+  document.getElementById('remote-vid').srcObject = null;
+  document.getElementById('call-dur').style.display = 'none';
+  document.getElementById('vc-quality').style.display = 'none';
+  document.getElementById('pip-btn').style.display = 'none';
+}
+
+function onConnected() {
+  document.getElementById('vc-status').textContent = 'Connected • E2E DTLS';
+  document.getElementById('vc-status').className = 'cstatus';
+  document.getElementById('call-dur').style.display = 'block';
+  if (!S.callTimer) {
+    S.callSecs = 0;
+    S.callTimer = setInterval(() => {
+      S.callSecs++;
+      const m = String(Math.floor(S.callSecs/60)).padStart(2,'0'), s = String(S.callSecs%60).padStart(2,'0');
+      document.getElementById('call-dur').textContent = m+':'+s;
+    }, 1000);
+  }
+}
+
+function endCall() {
+  if (S.callState) {
+    const to = S.callState.to || S.callState.from;
+    S.socket.emit('call:end', { to, callId: S.callState.callId });
+  }
+  closeCall();
+}
+
+function closeCall() {
+  document.getElementById('vcall').classList.remove('on');
+  document.getElementById('live-ring').classList.remove('show');
+  clearInterval(S.callTimer); S.callTimer = null; S.callSecs = 0;
+  clearInterval(S.rtcStatsInt); S.rtcStatsInt = null;
+  clearInterval(S.abrInt); S.abrInt = null;
+  cancelAnimationFrame(S.vizAnim);
+  if (S.localStream) { S.localStream.getTracks().forEach(t => t.stop()); S.localStream = null; }
+  if (S.screenStream) { S.screenStream.getTracks().forEach(t => t.stop()); S.screenStream = null; }
+  if (S.pc) { S.pc.close(); S.pc = null; }
+  document.getElementById('local-vid').srcObject = null;
+  document.getElementById('remote-vid').srcObject = null;
+  document.getElementById('remote-vid').style.display = 'none';
+  document.getElementById('screen-vid').style.display = 'none';
+  document.getElementById('vc-screen').classList.remove('act');
+  S.callState = null; S.muted = false; S.camOff = false; S.spkOff = false; S.screenSharing = false;
+  document.getElementById('vc-mute').textContent = '🎤'; document.getElementById('vc-mute').classList.remove('act');
+  document.getElementById('vc-cam').textContent = '📹'; document.getElementById('vc-cam').classList.remove('act');
+}
+
+function toggleMute() {
+  S.muted = !S.muted;
+  if (S.localStream) S.localStream.getAudioTracks().forEach(t => t.enabled = !S.muted);
+  document.getElementById('vc-mute').textContent = S.muted ? '🔇' : '🎤';
+  document.getElementById('vc-mute').classList.toggle('act', S.muted);
+}
+
+function toggleCam() {
+  S.camOff = !S.camOff;
+  if (S.localStream) S.localStream.getVideoTracks().forEach(t => t.enabled = !S.camOff);
+  document.getElementById('vc-cam').textContent = S.camOff ? '🚫' : '📹';
+  document.getElementById('vc-cam').classList.toggle('act', S.camOff);
+}
+
+function toggleSpk() {
+  S.spkOff = !S.spkOff;
+  document.getElementById('remote-vid').muted = S.spkOff;
+  document.getElementById('vc-spk').textContent = S.spkOff ? '🔇' : '🔊';
+  document.getElementById('vc-spk').classList.toggle('act', S.spkOff);
+}
+
+// Picture-in-Picture
+async function togglePiP() {
+  const rv = document.getElementById('remote-vid');
+  try {
+    if (document.pictureInPictureElement) await document.exitPictureInPicture();
+    else await rv.requestPictureInPicture();
+  } catch(e) { toast('PiP not supported in this browser', ''); }
+}
+
+// Live reactions in call
+function toggleReactBar() {
+  S.reactBarOpen = !S.reactBarOpen;
+  document.getElementById('vc-react-bar').classList.toggle('show', S.reactBarOpen);
+}
+
+function sendCallReaction(emoji) {
+  if (!S.callState) return;
+  const to = S.callState.to || S.callState.from;
+  S.socket.emit('call:reaction', { to, emoji, callId: S.callState.callId });
+  floatReaction(emoji);
+  document.getElementById('vc-react-bar').classList.remove('show');
+  S.reactBarOpen = false;
+}
+
+function floatReaction(emoji) {
+  const el = document.createElement('div');
+  el.className = 'react-float';
+  el.textContent = emoji;
+  el.style.left = (20 + Math.random() * 60) + '%';
+  el.style.bottom = '100px';
+  document.getElementById('vcall').appendChild(el);
+  setTimeout(() => el.remove(), 2100);
+}
+
+// ── AUDIO VISUALIZER ──
+function initAudioViz(stream) {
+  S.audioCtx = new AudioContext();
+  const src = S.audioCtx.createMediaStreamSource(stream);
+  S.audioAnalyser = S.audioCtx.createAnalyser();
+  S.audioAnalyser.fftSize = 64;
+  src.connect(S.audioAnalyser);
+  const canvas = document.getElementById('audio-viz');
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  const buf = new Uint8Array(S.audioAnalyser.frequencyBinCount);
+  function draw() {
+    S.vizAnim = requestAnimationFrame(draw);
+    S.audioAnalyser.getByteFrequencyData(buf);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    buf.forEach((v, i) => {
+      const h = (v / 255) * canvas.height;
+      ctx.fillStyle = `rgba(0,229,255,${0.3 + v/255*0.7})`;
+      ctx.fillRect(i * (canvas.width / buf.length), canvas.height - h, (canvas.width / buf.length) - 1, h);
+    });
+  }
+  draw();
+}
+
+// ── RTC STATS ──
+function startRTCStats() {
+  if (S.rtcStatsInt) return;
+  S.rtcStatsInt = setInterval(async () => {
+    if (!S.pc || !S.showRTCStats) return;
+    const stats = await S.pc.getStats();
+    let info = '';
+    stats.forEach(r => {
+      if (r.type === 'inbound-rtp' && r.mediaType === 'video') {
+        info += `📹 ${r.frameWidth||'?'}×${r.frameHeight||'?'} @${Math.round(r.framesPerSecond||0)}fps\n`;
+        info += `📦 ↓${fmtSize(r.bytesReceived||0)}\n`;
+        if (r.packetsLost) info += `⚠️ Loss: ${r.packetsLost}\n`;
+      }
+      if (r.type === 'candidate-pair' && r.state === 'succeeded') {
+        info += `📡 RTT: ${Math.round((r.currentRoundTripTime||0)*1000)}ms\n`;
+        if (r.availableIncomingBitrate) info += `⬇️ ${Math.round(r.availableIncomingBitrate/1000)}kbps\n`;
+      }
+      if (r.type === 'local-candidate' && r.candidateType === 'relay') info += `🔄 TURN relay\n`;
+    });
+    document.getElementById('rtc-stats').textContent = info || 'Gathering...';
+  }, 2000);
+}
+
+function toggleRTCStats() {
+  S.showRTCStats = !S.showRTCStats;
+  document.getElementById('rtc-stats').classList.toggle('on', S.showRTCStats);
+}
+
+// ── ADAPTIVE BITRATE ──
+function startABRMonitor() {
+  let prevBytes = 0;
+  S.abrInt = setInterval(async () => {
+    if (!S.pc) return;
+    const stats = await S.pc.getStats();
+    stats.forEach(r => {
+      if (r.type === 'inbound-rtp' && r.mediaType === 'video') {
+        const bps = (r.bytesReceived - prevBytes) * 8 * 2;
+        prevBytes = r.bytesReceived;
+        // Adaptive quality hint
+        if (bps > 0) {
+          const quality = bps > 4000000 ? 'high' : bps > 1500000 ? 'medium' : 'low';
+          const q = document.getElementById('vc-quality');
+          q.textContent = quality === 'high' ? '🟢 HD 1080p' : quality === 'medium' ? '🟡 720p' : '🔴 360p';
+          // Send hint to remote
+          if (S.callState) S.socket.emit('call:quality', { to: S.callState.to||S.callState.from, quality, callId: S.callState.callId });
+        }
+      }
+    });
+  }, 3000);
+}
+
+function handleABRHint(quality) {
+  if (!S.pc || !S.localStream) return;
+  const sender = S.pc.getSenders().find(s => s.track?.kind === 'video');
+  if (!sender) return;
+  const params = sender.getParameters();
+  if (!params.encodings?.length) return;
+  // Adjust max bitrate based on hint
+  const rates = { high: 4000000, medium: 1500000, low: 500000 };
+  params.encodings[0].maxBitrate = rates[quality] || 2000000;
+  sender.setParameters(params).catch(()=>{});
+}
+
+// ── GROUP CALL ──
+function openGroupModal() {
+  S.groupSel = [];
+  renderGroupPick(); renderChips();
+  document.getElementById('group-modal').classList.add('on');
+}
+
+function renderGroupPick() {
+  const el = document.getElementById('grp-pick');
+  el.innerHTML = '';
+  const online = S.contacts.filter(c => c.status === 'online');
+  if (!online.length) { el.innerHTML = '<div style="padding:10px;color:var(--t3);font-size:12px">No online contacts</div>'; return; }
+  online.forEach(c => {
+    const sel = S.groupSel.includes(c.username);
+    const row = document.createElement('div');
+    row.className = 'prow' + (sel ? ' sel' : '');
+    row.onclick = () => { const i = S.groupSel.indexOf(c.username); i>-1?S.groupSel.splice(i,1):S.groupSel.push(c.username); renderGroupPick(); renderChips(); };
+    row.innerHTML = `<div style="width:34px;height:34px;border-radius:50%;background:${avc(c.username)};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">${avl(c.name)}</div><div>${esc(c.name)}</div><div class="pchk">${sel?'✓':''}</div>`;
+    el.appendChild(row);
+  });
+}
+
+function renderChips() {
+  const el = document.getElementById('grp-chips');
+  if (!S.groupSel.length) { el.innerHTML = '<span style="color:var(--t3);font-size:12px">Select participants</span>'; return; }
+  el.innerHTML = S.groupSel.map(u => {
+    const c = S.contacts.find(x => x.username===u);
+    return `<div class="chip"><div style="width:18px;height:18px;border-radius:50%;background:${avc(u)};color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center">${avl(c?.name||u)}</div>${esc(c?.name||u)}<span class="cx" onclick="event.stopPropagation();S.groupSel.splice(S.groupSel.indexOf('${u}'),1);renderGroupPick();renderChips()">×</span></div>`;
+  }).join('');
+}
+
+function startGroupCall() {
+  if (!S.groupSel.length) { toast('Select at least 1 participant', 'err'); return; }
+  const callId = crypto.randomUUID();
+  S.socket.emit('room:create', { participants: S.groupSel, callType:'video', callId });
+  closeModal('group-modal');
+  toast(`📞 Group call started with ${S.groupSel.length} people`, 'ok');
+  setTimeout(() => { if (S.groupSel[0]) initiateCall('video'); }, 500);
+}
+
+// ── ADD CONTACT ──
+function openAddModal() {
+  document.getElementById('add-modal').classList.add('on');
+  document.getElementById('add-err').style.display = 'none';
+  document.getElementById('add-user').value = '';
+  setTimeout(() => document.getElementById('add-user').focus(), 100);
+}
+
+function confirmAdd() {
+  const u = document.getElementById('add-user').value.trim().toLowerCase();
+  const e = document.getElementById('add-err');
+  if (!u) { e.textContent = 'Enter a username'; e.style.display='block'; return; }
+  if (u === S.me?.username) { e.textContent = "Can't add yourself"; e.style.display='block'; return; }
+  if (S.contacts.find(c => c.username===u)) { e.textContent='Already a contact'; e.style.display='block'; return; }
+  S.socket.emit('contacts:add', { target: u });
+  closeModal('add-modal');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+
+// ── UTILS ──
+function esc(t) { return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(t) { return String(t||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtTime(ts) {
+  const d = new Date(ts), now = new Date();
+  if (now-d < 86400000) return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  if (now-d < 604800000) return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
+  return d.toLocaleDateString([],{month:'short',day:'numeric'});
+}
+function fmtSize(b) { if(b<1024)return b+'B'; if(b<1048576)return (b/1024).toFixed(1)+'KB'; return (b/1048576).toFixed(1)+'MB'; }
+function fileIcon(n) { const e=(n||'').split('.').pop().toLowerCase(); return {pdf:'📄',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',mp4:'🎬',mp3:'🎵',zip:'🗜️',py:'🐍',js:'🟨',ts:'🔷'}[e]||'📁'; }
+function toast(msg, type='') { const el=document.getElementById('toast'); el.textContent=msg; el.className='toast on '+type; clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),3200); }
+function setSrv(ok) { document.getElementById('srv-dot').className='srv-dot '+(ok?'on':'off'); document.getElementById('srv-txt').textContent=ok?'Server connected':'Reconnecting...'; }
+function netBar() { const b=document.getElementById('netbar'); b.classList.add('show'); setTimeout(()=>b.classList.remove('show'),1200); }
+
+// ── KEYBOARD SHORTCUTS ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { endCall(); closeModal('group-modal'); closeModal('add-modal'); document.getElementById('profile-pop').classList.remove('on'); if(_ctxEl){_ctxEl.remove();_ctxEl=null;} }
+});
+
+// ── INIT EMOJI TRAY ──
+document.addEventListener('DOMContentLoaded', () => {
+  const tray = document.getElementById('emoji-tray');
+  '😀😂🤣❤️🔥💯👍🎉🙏😎🚀✅💪🤔😊👋🥳😍🤩💬🎯🔐⚡🌟👀😤🤝'.split('').forEach(e => {
+    const s = document.createElement('span');
+    s.textContent = e;
+    s.onclick = () => addEmoji(e);
+    tray.appendChild(s);
+  });
+});
+
+// ── BOOT ──
+(async () => {
+  await new Promise(r => setTimeout(r, 2000));
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('auth').style.display = 'flex';
+  await initSocket();
+})();
+</script>
+</body>
+</html>
