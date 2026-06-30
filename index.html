@@ -680,6 +680,7 @@ const S = {
   camOff: false,
   spkOff: false,
   screenSharing: false,
+  restoreVideoAfterShare: false,
   reactBarOpen: false,
   showRTCStats: false,
   rtcStatsInt: null,
@@ -759,11 +760,12 @@ async function initSocket() {
   });
 
   S.socket.on('connect', () => {
+    S.serverReady = true;
     setSrv(true); netBar();
     if (S.me) S.socket.emit('auth:login', { username: S.me.username, name: S.me.name, publicKey: S.myPublicKey });
   });
-  S.socket.on('disconnect', () => setSrv(false));
-  S.socket.on('connect_error', () => setSrv(false));
+  S.socket.on('disconnect', () => { S.serverReady = false; setSrv(false); });
+  S.socket.on('connect_error', () => { S.serverReady = false; setSrv(false); });
 
   // AUTH
   S.socket.on('auth:ok', ({ username, name }) => {
@@ -906,7 +908,26 @@ async function initSocket() {
   });
 
   // WEBRTC
-  S.socket.on('call:incoming', ({ callId, from, fromName, callType, offer, isScreenShare }) => {
+  S.socket.on('call:incoming', async ({ callId, from, fromName, callType, offer, isScreenShare }) => {
+    const samePeer = S.callState && [S.callState.from, S.callState.to].includes(from);
+    if (S.pc && offer && samePeer) {
+      try {
+        await S.pc.setRemoteDescription(new RTCSessionDescription(offer));
+        const answer = await S.pc.createAnswer();
+        await S.pc.setLocalDescription(answer);
+        S.socket.emit('call:answer', { callId, answer: S.pc.localDescription, to: from });
+        S.callState = { ...S.callState, callId, offer, isScreenShare, type: callType };
+        if (isScreenShare) {
+          document.getElementById('vc-status').textContent = 'Screen sharing live';
+          toast('Screen share updated', 'ok');
+        }
+      } catch (e) {
+        console.error('[RENEGOTIATE]', e);
+        toast('Call update failed', 'err');
+      }
+      return;
+    }
+
     S.callState = { callId, from, fromName, callType, offer, isScreenShare, answered: false };
     document.getElementById('inc-av').textContent = avl(fromName);
     document.getElementById('inc-av').style.background = avc(from);
@@ -1319,7 +1340,7 @@ function schedSelfDestruct(msg, key) {
   }, remaining);
 }
 
-function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
+function handleKey(e) { if (!e.isComposing && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
 
 let _tyTimer = null;
 function onType(el) {
@@ -1580,6 +1601,41 @@ const ICE = {
   rtcpMuxPolicy: 'require'
 };
 
+function getCallPeer() {
+  return S.callState?.to || S.callState?.from || null;
+}
+
+async function sendCallOffer(remoteUser, callType, extra = {}) {
+  if (!S.pc) return;
+  const offer = await S.pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+  await S.pc.setLocalDescription(offer);
+  S.socket.emit('call:offer', {
+    to: remoteUser,
+    offer: S.pc.localDescription,
+    callId: S.callState?.callId || crypto.randomUUID(),
+    callType,
+    ...extra
+  });
+}
+
+async function ensureCameraStream() {
+  if (S.localStream?.getVideoTracks().length) return S.localStream;
+  const camStream = await navigator.mediaDevices.getUserMedia({
+    video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 }, facingMode: 'user' },
+    audio: false
+  });
+  const videoTrack = camStream.getVideoTracks()[0];
+  if (!videoTrack) return S.localStream;
+
+  if (!S.localStream) {
+    S.localStream = camStream;
+  } else {
+    S.localStream.addTrack(videoTrack);
+  }
+  document.getElementById('local-vid').srcObject = S.localStream;
+  return S.localStream;
+}
+
 async function initiateCall(type) {
   if (!S.activeChat) return;
   const c = S.contacts.find(x => x.username === S.activeChat);
@@ -1618,34 +1674,40 @@ async function initiateCall(type) {
 }
 
 async function startScreenShare() {
+  if (S.screenSharing) {
+    stopScreenShare();
+    return;
+  }
+
   try {
     S.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30} }, audio: true });
     const screenTrack = S.screenStream.getVideoTracks()[0];
+    const localPreview = document.getElementById('local-vid');
+    S.restoreVideoAfterShare = Boolean(S.localStream?.getVideoTracks().length);
 
     if (S.pc) {
-      // Replace video track
+      const remoteUser = getCallPeer();
       const sender = S.pc.getSenders().find(s => s.track?.kind === 'video');
-      if (sender) sender.replaceTrack(screenTrack);
+      let needsOffer = false;
+      if (sender) await sender.replaceTrack(screenTrack);
+      else { S.pc.addTrack(screenTrack, S.screenStream); needsOffer = true; }
       S.screenSharing = true;
       document.getElementById('vc-screen').classList.add('act');
-      document.getElementById('screen-vid').srcObject = S.screenStream;
-      document.getElementById('screen-vid').style.display = 'block';
-      document.getElementById('remote-vid').style.display = 'none';
-      S.socket.emit('call:offer', { to: S.callState?.to, isScreenShare: true, callType: 'screen' });
+      localPreview.srcObject = S.screenStream;
+      document.getElementById('vc-status').textContent = 'Sharing your screen';
+      if (needsOffer && remoteUser) await sendCallOffer(remoteUser, 'video', { isScreenShare: true });
       toast('🖥️ Screen sharing started', 'ok');
     } else {
-      // Start a screen share call
       if (!S.activeChat) return;
       const c = S.contacts.find(x => x.username === S.activeChat);
+      S.restoreVideoAfterShare = false;
       S.localStream = S.screenStream;
-      document.getElementById('local-vid').srcObject = S.screenStream;
+      localPreview.srcObject = S.screenStream;
       S.pc = buildPC(S.activeChat);
       S.screenStream.getTracks().forEach(t => S.pc.addTrack(t, S.screenStream));
-      const offer = await S.pc.createOffer({ offerToReceiveAudio:true, offerToReceiveVideo:true });
-      await S.pc.setLocalDescription(offer);
       const callId = crypto.randomUUID();
       S.callState = { callId, to: S.activeChat, type:'screen', answered:false };
-      S.socket.emit('call:offer', { to: S.activeChat, offer: S.pc.localDescription, callId, callType:'video', isScreenShare:true });
+      await sendCallOffer(S.activeChat, 'video', { isScreenShare: true });
       openCallUI(S.activeChat, c?.name||S.activeChat, 'screen');
     }
 
@@ -1653,17 +1715,33 @@ async function startScreenShare() {
   } catch(e) { toast('Screen share cancelled', ''); }
 }
 
-function stopScreenShare() {
+async function stopScreenShare() {
+  const wasSharing = S.screenSharing;
   S.screenSharing = false;
   document.getElementById('vc-screen').classList.remove('act');
-  document.getElementById('screen-vid').style.display = 'none';
-  document.getElementById('remote-vid').style.display = 'block';
   if (S.screenStream) { S.screenStream.getTracks().forEach(t => t.stop()); S.screenStream = null; }
-  // Restore camera
-  if (S.pc && S.localStream) {
-    const camTrack = S.localStream.getVideoTracks()[0];
-    const sender = S.pc.getSenders().find(s => s.track?.kind === 'video');
-    if (sender && camTrack) sender.replaceTrack(camTrack);
+
+  if (S.pc) {
+    try {
+      const sender = S.pc.getSenders().find(s => s.track?.kind === 'video');
+      if (!S.restoreVideoAfterShare) {
+        if (sender) await sender.replaceTrack(null);
+        document.getElementById('local-vid').srcObject = S.localStream;
+        document.getElementById('vc-status').textContent = 'Connected';
+        return;
+      }
+
+      const stream = await ensureCameraStream();
+      const camTrack = stream?.getVideoTracks()[0];
+      if (sender && camTrack) await sender.replaceTrack(camTrack);
+      document.getElementById('local-vid').srcObject = stream || S.localStream;
+      if (wasSharing) document.getElementById('vc-status').textContent = 'Connected';
+    } catch (e) {
+      console.warn('[SCREEN:RESTORE]', e);
+      document.getElementById('local-vid').srcObject = S.localStream;
+    }
+  } else {
+    document.getElementById('local-vid').srcObject = S.localStream;
   }
 }
 
@@ -1674,7 +1752,7 @@ async function acceptCall() {
   const { callId, from, fromName, callType, offer } = S.callState;
 
   try {
-    const constraints = callType === 'video'
+    const constraints = (callType === 'video' || S.callState?.isScreenShare)
       ? { video: { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:60} }, audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } }
       : { audio: { echoCancellation:true, noiseSuppression:true } };
 
@@ -1736,6 +1814,8 @@ function openCallUI(username, name, type) {
   document.getElementById('vc-ph').style.display = 'flex';
   document.getElementById('remote-vid').style.display = 'none';
   document.getElementById('remote-vid').srcObject = null;
+  document.getElementById('screen-vid').style.display = 'none';
+  document.getElementById('screen-vid').srcObject = null;
   document.getElementById('call-dur').style.display = 'none';
   document.getElementById('vc-quality').style.display = 'none';
   document.getElementById('pip-btn').style.display = 'none';
@@ -1777,8 +1857,9 @@ function closeCall() {
   document.getElementById('remote-vid').srcObject = null;
   document.getElementById('remote-vid').style.display = 'none';
   document.getElementById('screen-vid').style.display = 'none';
+  document.getElementById('screen-vid').srcObject = null;
   document.getElementById('vc-screen').classList.remove('act');
-  S.callState = null; S.muted = false; S.camOff = false; S.spkOff = false; S.screenSharing = false;
+  S.callState = null; S.muted = false; S.camOff = false; S.spkOff = false; S.screenSharing = false; S.restoreVideoAfterShare = false;
   document.getElementById('vc-mute').textContent = '🎤'; document.getElementById('vc-mute').classList.remove('act');
   document.getElementById('vc-cam').textContent = '📹'; document.getElementById('vc-cam').classList.remove('act');
 }
@@ -2002,7 +2083,17 @@ function netBar() { const b=document.getElementById('netbar'); b.classList.add('
 
 // ── KEYBOARD SHORTCUTS ──
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { endCall(); closeModal('group-modal'); closeModal('add-modal'); document.getElementById('profile-pop').classList.remove('on'); if(_ctxEl){_ctxEl.remove();_ctxEl=null;} }
+  const tag = e.target?.tagName;
+  const typing = e.target?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (typing && e.key !== 'Escape') return;
+  if (e.key === 'Escape') {
+    if (_ctxEl) { _ctxEl.remove(); _ctxEl = null; return; }
+    if (document.getElementById('incoming').classList.contains('on')) { declineCall(); return; }
+    closeModal('group-modal');
+    closeModal('add-modal');
+    document.getElementById('profile-pop').classList.remove('on');
+    if (!typing && S.callState) endCall();
+  }
 });
 
 // ── INIT EMOJI TRAY ──
