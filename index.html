@@ -202,7 +202,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 @keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
 
 /* INPUT */
-.inp-wrap{padding:12px 20px;background:var(--bg1);border-top:1px solid var(--bdr);flex-shrink:0}
+.inp-wrap{position:relative;z-index:2;padding:12px 20px;background:var(--bg1);border-top:1px solid var(--bdr);flex-shrink:0}
 /* Reply preview */
 .reply-preview{display:none;background:var(--bg3);border-left:2px solid var(--cyan);border-radius:6px;padding:7px 10px;margin-bottom:8px;font-size:12px;color:var(--t2);position:relative}
 .reply-preview.show{display:flex;align-items:center;gap:8px}
@@ -212,8 +212,9 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 .inp-box:focus-within{border-color:rgba(0,229,255,.22)}
 .inp-box textarea{flex:1;background:none;border:none;outline:none;color:var(--t1);font-family:inherit;font-size:13px;resize:none;max-height:100px;min-height:22px;line-height:1.55;padding:4px 0}
 .inp-box textarea::placeholder{color:var(--t3)}
-.in-acts{display:flex;gap:1px;align-items:center}
-.in-btn{width:34px;height:34px;border:none;background:none;border-radius:9px;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .18s}
+.in-acts{position:relative;z-index:3;display:flex;gap:1px;align-items:center;pointer-events:auto}
+.in-btn{width:34px;height:34px;border:none;background:none;border-radius:9px;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .18s;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.file-picker{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .in-btn:hover{background:var(--bg3);color:var(--t1)}
 .in-btn.on{background:rgba(239,68,68,.1);color:var(--red)}
 .send-btn{width:36px;height:36px;border:none;background:linear-gradient(135deg,var(--cyan),var(--cyan2));border-radius:11px;color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .2s}
@@ -242,6 +243,11 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 #vcall.on{display:flex}
 .vc-inner{flex:1;position:relative;overflow:hidden}
 #remote-vid{width:100%;height:100%;object-fit:cover}
+.group-video-grid{position:absolute;inset:0;display:none;grid-template-columns:repeat(auto-fit,minmax(min(42vw,260px),1fr));grid-auto-rows:minmax(0,1fr);gap:8px;padding:12px;overflow:auto;background:#05070b}
+.group-video-grid.on{display:grid}
+.group-tile{position:relative;min-width:0;min-height:0;background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.group-tile video{width:100%;height:100%;object-fit:cover}
+.group-tile .group-name{position:absolute;left:10px;bottom:10px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.6);font-size:11px;color:#fff}
 .vc-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at center,var(--bg2) 0%,var(--bg0) 100%)}
 .vc-ph .big-av{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;border:2px solid rgba(255,255,255,.1)}
 .vc-ph h2{font-size:26px;font-weight:600}
@@ -251,6 +257,11 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 #local-vid{position:absolute;bottom:100px;right:20px;width:160px;aspect-ratio:16/9;border-radius:14px;object-fit:cover;background:var(--bg2);border:2px solid rgba(255,255,255,.12);box-shadow:var(--shadow);cursor:grab;transition:all .2s;z-index:10}
 #local-vid:hover{transform:scale(1.02)}
 #screen-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:5}
+#screen-vid.remote-control{cursor:crosshair;touch-action:none;outline:none}
+.vc-ctrls,.call-dur,.vc-quality,#pip-btn,.rtc-stats,.abr-ind,.vc-react-bar{z-index:20}
+.control-panel{display:none;position:absolute;z-index:35;left:18px;bottom:88px;width:min(340px,calc(100vw - 32px));padding:15px;background:rgba(17,20,26,.94);border:1px solid var(--bdr2);border-radius:15px;color:var(--t1);box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.control-panel.on{display:block}.control-panel h3{font-size:13px;margin-bottom:5px}.control-panel p{font-size:10px;color:var(--t2);line-height:1.5;margin:6px 0 10px}.control-code{display:block;padding:10px 12px;margin:9px 0;background:#0c0f13;border:1px solid rgba(156,231,215,.22);border-radius:10px;color:var(--cyan);font:700 22px 'JetBrains Mono',monospace;letter-spacing:.22em;text-align:center}.control-row{display:flex;gap:7px;margin-top:9px}.control-row input{width:0;min-width:0;flex:1;padding:9px 10px;background:#0c0f13;border:1px solid var(--bdr2);border-radius:9px;color:var(--t1);outline:none;font:600 15px 'JetBrains Mono',monospace;letter-spacing:.14em}.control-row input:focus{border-color:var(--cyan)}.control-action{padding:9px 12px;background:rgba(156,231,215,.13);border:1px solid rgba(156,231,215,.2);border-radius:9px;color:var(--cyan);font-size:11px;font-weight:650;cursor:pointer}.control-action.danger{color:#f2a1a1;background:rgba(239,141,141,.09);border-color:rgba(239,141,141,.18)}.control-state{font-size:10px;color:var(--green)!important;margin-bottom:0!important}
+.control-approval{display:none;position:fixed;z-index:1200;inset:0;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.7);backdrop-filter:blur(9px)}.control-approval.on{display:flex}.control-approval-card{width:min(380px,100%);padding:23px;background:#171b22;border:1px solid var(--bdr2);border-radius:19px;box-shadow:var(--shadow)}.control-approval-card h2{font-size:17px;margin-bottom:8px}.control-approval-card p{font-size:12px;line-height:1.65;color:var(--t2)}.control-approval-card .inc-btns{margin-top:18px}
 .call-dur{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:5px 16px;font-size:13px;font-family:'JetBrains Mono',monospace;color:#fff;display:none}
 .vc-quality{position:absolute;top:16px;right:16px;background:rgba(0,0,0,.5);border-radius:8px;padding:4px 10px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--green);display:none}
 /* Audio visualizer */
@@ -285,6 +296,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 /* INCOMING */
 .incoming{display:none;position:fixed;top:20px;right:20px;background:var(--bg2);border:1px solid var(--bdr2);border-radius:18px;padding:18px;width:270px;z-index:900;box-shadow:var(--shadow);animation:sldr .3s ease}
 .incoming.on{display:block}
+.group-incoming{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 28px));padding:22px;background:var(--bg2);border:1px solid var(--bdr2);border-radius:20px;box-shadow:var(--shadow);z-index:950}
+.group-incoming.on{display:block}
 @keyframes sldr{from{transform:translateX(300px);opacity:0}to{transform:translateX(0);opacity:1}}
 .inc-av{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;animation:ring-pulse 1s ease infinite}
 @keyframes ring-pulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{box-shadow:0 0 0 10px rgba(16,185,129,0)}}
@@ -326,6 +339,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 /* NET BAR */
 .netbar{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet));z-index:9998;transform:scaleX(0);transform-origin:left;transition:transform .3s}
 .netbar.show{transform:scaleX(1)}
+.media-warning{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 20px));padding:8px 12px;background:#7f1d1d;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-size:11px;line-height:1.4;z-index:9997;text-align:center}
 
 /* PROFILE POPUP */
 .profile-pop{display:none;position:fixed;bottom:70px;left:14px;background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;padding:16px;width:220px;box-shadow:var(--shadow);z-index:600}
@@ -339,10 +353,147 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 .pp-sbtn.on{border-color:var(--cyan);color:var(--cyan)}
 .pp-logout{width:100%;padding:8px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;color:var(--red);font-family:inherit;font-size:12px;cursor:pointer;transition:background .15s}
 .pp-logout:hover{background:rgba(239,68,68,.14)}
+
+/* Responsive workspace */
+@media (max-width: 1100px) {
+  .layout{grid-template-columns:58px 250px minmax(0,1fr)}
+  .chat-hd{padding:10px 14px}
+  .msgs{padding:16px}
+}
+@media (max-width: 760px) {
+  html,body,#app,.layout{height:100%;height:100dvh;min-height:0}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .rail{display:none}
+  .sb{grid-column:1;grid-row:1;min-width:0;border-right:0}
+  .main{grid-column:1;grid-row:1;display:none;min-width:0}
+  #app.chat-open .sb{display:none}
+  #app.chat-open .main{display:flex}
+  .chat-hd{gap:9px;padding:9px 10px;padding-top:max(9px,env(safe-area-inset-top))}
+  .chat-back{display:flex!important}
+  .ch-acts{gap:0}
+  .ch-btn{width:34px;height:36px;font-size:15px}
+  .ch-btn[title="Screen Share"],.ch-btn[title="Group"]{display:none}
+  .msgs{padding:12px 10px}
+  .mbody{max-width:84%}
+  .inp-wrap{padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .inp-box{gap:3px;padding-left:9px}
+  .in-btn{width:31px}
+  .filemsg{max-width:min(260px,75vw)}
+  .ac{width:min(420px,calc(100vw - 28px));padding:26px 22px;border-radius:20px}
+  .mcard,.mcard[style]{width:min(440px,calc(100vw - 28px))!important;padding:20px}
+  .toast{right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
+  .vc-ctrls{gap:8px;padding:12px 10px max(14px,env(safe-area-inset-bottom))}
+  .vc-btn{width:44px;height:44px;font-size:18px;flex-shrink:1}
+  .vc-ctrls [title="Stats"]{display:none}
+  #local-vid{width:min(30vw,130px);right:10px;bottom:86px}
+  .group-video-grid{padding:10px 8px 92px;gap:6px}
+  .call-dur{top:max(12px,env(safe-area-inset-top))}
+}
+@media (max-width: 380px) {
+  .e2e-pill{display:none}
+  .chat-hd{gap:7px;padding-left:8px;padding-right:8px}
+  .ch-acts .ch-btn{width:31px}
+  .inp-wrap{padding-left:7px;padding-right:7px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
+<style id="nex-redesign">
+/* NexTalk — focused, editorial workspace */
+:root{
+  --bg0:#0b0d11;--bg1:#11141a;--bg2:#171b22;--bg3:#1d222b;--bg4:#252b35;--bg5:#303846;
+  --cyan:#9ce7d7;--cyan2:#75cbbb;--violet:#b6a7f5;--violet2:#9182da;
+  --green:#87d6b0;--red:#ef8d8d;--amber:#e7bd79;--pink:#e69dbd;
+  --t1:#f3f1ed;--t2:#a3a7ad;--t3:#737983;
+  --bdr:rgba(240,240,240,.075);--bdr2:rgba(240,240,240,.12);
+  --glow:0 0 22px rgba(156,231,215,.10);--shadow:0 24px 70px rgba(0,0,0,.48);
+  --r:16px;--rsm:11px;
+}
+html,body{background:var(--bg0);color:var(--t1);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
+button,input,textarea{font:inherit}button{ -webkit-tap-highlight-color:transparent }
+::selection{background:rgba(156,231,215,.25);color:var(--t1)}
+#loading{background:radial-gradient(ellipse at 50% 45%,#171d24 0%,var(--bg0) 58%)}
+.ld-logo{width:68px;height:68px}.ld-icon{font-size:22px}
+.ld-txt{letter-spacing:.01em;font-size:13px}.ld-bar{height:3px;border-radius:8px}
+#auth{background:radial-gradient(ellipse 60% 65% at 15% 88%,rgba(156,231,215,.075),transparent 70%),radial-gradient(ellipse 45% 55% at 91% 12%,rgba(182,167,245,.09),transparent 72%),var(--bg0);padding:24px;overflow:auto}
+.ac{width:min(460px,100%);padding:clamp(26px,4vw,42px);background:rgba(17,20,26,.88);border:1px solid var(--bdr2);border-radius:24px;box-shadow:0 32px 100px rgba(0,0,0,.5);backdrop-filter:blur(24px)}
+.brand{gap:14px;margin-bottom:32px}.brand-icon,.rail-logo{background:linear-gradient(145deg,#a6e9d8,#8ac9be);color:#10211e;box-shadow:0 9px 24px rgba(117,203,187,.17)}
+.brand h1{font-size:25px;letter-spacing:-1.1px}.brand h1 em{color:var(--cyan);font-style:normal}.brand .ver{margin-left:8px;padding:3px 7px;border:1px solid var(--bdr2);border-radius:20px;color:var(--t3);font-size:9px;letter-spacing:.08em}
+.atabs{padding:4px;background:#0c0f13;border:1px solid var(--bdr);border-radius:11px}.atab{padding:10px}.atab.on{background:#252b32;color:var(--t1);box-shadow:0 2px 6px #0005}
+.field{margin-bottom:17px}.field label{color:var(--t2);font-size:10px;letter-spacing:.1em}.field input,.field select{padding:13px 14px;background:#0d1015;border-color:var(--bdr2);border-radius:11px}.field input:focus{border-color:rgba(156,231,215,.6);box-shadow:0 0 0 3px rgba(156,231,215,.09)}
+.infobox{background:rgba(156,231,215,.055);border-color:rgba(156,231,215,.15);color:#b0eadd;border-radius:11px;padding:12px 14px;font-size:11px}
+.enc-notice{background:rgba(135,214,176,.055);border-color:rgba(135,214,176,.15);color:#9bdfbd;border-radius:11px;padding:12px 14px}
+.btn-p{background:linear-gradient(135deg,#a7e8d8,#7ecbbb);color:#10211e;border-radius:11px;padding:13px;font-weight:700;box-shadow:0 8px 20px rgba(117,203,187,.12)}
+.btn-p:hover{opacity:1;filter:brightness(1.06);transform:translateY(-1px)}
+.layout{grid-template-columns:72px 318px minmax(0,1fr);padding:12px;gap:0;background:var(--bg0)}
+.rail{margin:0 8px 0 0;border:1px solid var(--bdr);border-radius:18px;background:var(--bg1);padding:15px 0;gap:5px}
+.rail-logo{border-radius:13px;margin-bottom:18px}.rail-btn{width:44px;height:44px;border-radius:13px;color:#898f99}.rail-btn.on{background:rgba(156,231,215,.12);color:var(--cyan)}.rail-btn:hover{background:var(--bg3)}
+.rail-av{box-shadow:0 0 0 2px var(--bg1);margin-bottom:3px}
+.sb{margin:0 8px 0 0;border:1px solid var(--bdr);border-radius:18px;background:var(--bg1)}
+.sb-hd{padding:23px 18px 15px;border:0}.sb-hd h2{font-size:20px;letter-spacing:-.6px;margin:0 0 15px;font-weight:650}
+.sb-search{background:#0c0f13;border-color:var(--bdr);border-radius:11px;padding:10px 12px}.sb-search:focus-within{border-color:rgba(156,231,215,.38)}.sb-search input{font-size:12px}
+.sb-acts{padding:2px 17px 14px;border:0;gap:7px}.sb-abtn{padding:7px 11px;border-radius:9px;background:#191e25;border-color:var(--bdr);font-size:10px;color:#bdc1c5}.sb-abtn:first-child{background:rgba(156,231,215,.12);color:var(--cyan);border-color:rgba(156,231,215,.2)}.sb-abtn:hover,.sb-abtn.active{background:rgba(156,231,215,.1);border-color:rgba(156,231,215,.3);color:var(--cyan)}
+.clist{padding:5px 9px 12px}.sec-lbl{padding:13px 10px 7px;color:#858a93;font-size:9px;letter-spacing:.13em}
+.crow{padding:10px;border:1px solid transparent;border-radius:12px;gap:11px;margin:2px 0}.crow:hover{background:#191e25}.crow.on{background:#1b2428;border-color:rgba(156,231,215,.13)}
+.cav{width:43px;height:43px;font-size:14px}.cname{font-size:12px;font-weight:600}.clast{font-size:10px;color:#9197a0;margin-top:3px}.ctime{font-size:9px}
+.main{margin:0;border:1px solid var(--bdr);border-radius:18px;background:#0d1014;overflow:hidden}.main::before{background:radial-gradient(ellipse 50% 45% at 76% 5%,rgba(182,167,245,.055),transparent 70%),radial-gradient(ellipse 45% 50% at 10% 100%,rgba(156,231,215,.04),transparent 70%)}
+.empty{gap:16px;color:var(--t3)}.empty .e-icon{width:76px;height:76px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#191f25,#12161c);border:1px solid var(--bdr);opacity:1;font-size:29px;box-shadow:0 20px 48px #0003}.empty h3{font-size:19px;color:#eeeae5;font-weight:600;letter-spacing:-.4px}.empty p{font-size:12px;line-height:1.7;color:#969ba3}.empty .e2e-badge{margin-top:5px;background:rgba(135,214,176,.07);border-color:rgba(135,214,176,.16);color:#9bdfbd;padding:8px 13px;font-size:10px}
+.chat-hd{padding:15px 22px;background:rgba(17,20,26,.94);border-bottom-color:var(--bdr)}.ch-av{width:42px;height:42px;border-radius:14px;font-size:15px}.ch-info .ch-name{font-size:14px}.ch-sub{gap:8px!important}.ch-status{font-size:10px}.e2e-pill{background:rgba(135,214,176,.07);border-color:rgba(135,214,176,.14);color:#9bdfbd;padding:3px 8px}.ch-acts{gap:5px}.ch-btn{width:37px;height:37px;background:#191e25;border:1px solid var(--bdr);border-radius:11px;font-size:15px}.ch-btn:hover{background:#242a33}.ch-btn.gr:hover{background:rgba(135,214,176,.12);color:var(--green)}.ch-btn.bl:hover{background:rgba(156,231,215,.1);color:var(--cyan)}
+.msgs{padding:24px clamp(16px,4vw,58px);gap:3px}.msg-date{margin:14px 0 20px}.msg-date span{background:#181d24;border-color:var(--bdr);padding:5px 12px;color:#a0a5ad;font-size:9px}.mrow{gap:9px;margin:3px 0}.mav{width:29px;height:29px}.mbody{max-width:min(68%,620px)}.mbubble{padding:10px 14px;border-radius:15px;font-size:12px;line-height:1.65}.mrow:not(.own) .mbubble{background:#1b2028;border-color:rgba(255,255,255,.045);border-bottom-left-radius:5px}.mrow.own .mbubble{background:linear-gradient(140deg,#addfd3,#81cabb);color:#10201d;font-weight:500;border-bottom-right-radius:5px}.mmeta{font-size:9px;margin-top:4px;color:#858b94}.mtick.read{color:#9ce7d7}
+.mquote{background:rgba(255,255,255,.035);border-left-color:var(--cyan);padding:7px 10px}.mquote .qname{color:var(--cyan)}.mreact-pill{background:#252b34;border-color:var(--bdr2)}
+.inp-wrap{padding:14px clamp(12px,3vw,44px) 18px;background:rgba(17,20,26,.96);border-top-color:var(--bdr)}.inp-box{background:#0d1015;border-color:var(--bdr2);border-radius:14px;padding:7px 7px 7px 15px}.inp-box:focus-within{border-color:rgba(156,231,215,.36);box-shadow:0 0 0 3px rgba(156,231,215,.035)}.inp-box textarea{font-size:12px;min-height:24px}.in-btn{border-radius:9px;color:#969ba3}.in-btn:hover{background:#20262e;color:#e4e5e6}.send-btn{background:linear-gradient(145deg,#a7e8d8,#7ecbbb);color:#10211e;border-radius:10px;width:37px;height:37px}.send-btn:hover{opacity:1;filter:brightness(1.06);transform:translateY(-1px)}
+.sd-sel,.profile-pop,.mcard{background:#171b22;border-color:var(--bdr2);box-shadow:var(--shadow)}.sd-opt{background:#222832;border-color:var(--bdr)}.profile-pop{border-radius:17px}.pp-status{gap:6px}.pp-sbtn{background:#20252d;border-radius:9px}.pp-sbtn.on{border-color:var(--cyan);color:var(--cyan)}
+.mbg{backdrop-filter:blur(8px);background:rgba(3,5,8,.68)}.mcard{border-radius:19px;padding:25px}.mcard h2{font-size:17px;letter-spacing:-.35px}.prow{padding:10px;border-radius:10px}.btn-s,.btn-ok{border-radius:10px;padding:11px}.btn-ok{background:linear-gradient(140deg,#a7e8d8,#7ecbbb);color:#10211e}
+.toast{background:#1b2028;border-color:var(--bdr2);border-radius:12px}.media-warning{background:#522b2b;border-color:#7f4545}
+#vcall{background:radial-gradient(ellipse at 50% 30%,#202831,#090b0e 72%)}
+@media(max-width:1100px){.layout{grid-template-columns:62px 275px minmax(0,1fr);padding:9px}.rail,.sb{margin-right:7px}.main,.sb,.rail{border-radius:15px}.msgs{padding:18px 24px}}
+@media(max-width:760px){
+ html,body,#app,.layout{height:100%;height:100dvh}.layout{padding:0;gap:0}.rail{display:none}.sb{margin:0;border:0;border-radius:0;grid-column:1;grid-row:1;background:var(--bg0)}.sb-hd{padding:calc(18px + env(safe-area-inset-top)) 18px 15px}.sb-hd h2{font-size:23px}.sb-acts{padding-left:18px}.clist{padding:5px 10px 14px}.crow{padding:11px;border-radius:13px}.main{border:0;border-radius:0;grid-column:1;grid-row:1;background:var(--bg0)}#app.chat-open .main{display:flex}#app.chat-open .sb{display:none}
+ .chat-hd{padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));min-height:65px;background:var(--bg1)}.ch-av{width:39px;height:39px;border-radius:13px}.ch-acts{gap:3px}.ch-btn{width:35px;height:35px}.msgs{padding:14px 11px}.mbody{max-width:84%}.inp-wrap{padding:9px 10px;padding-bottom:max(9px,env(safe-area-inset-bottom));background:var(--bg1)}.inp-box{border-radius:13px}.ac{border-radius:22px}.toast{bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){.ch-acts .ch-btn{width:32px}.e2e-pill{display:none}.sb-hd{padding-left:15px;padding-right:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style id="screen-share-tools">
+.ui-icon{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.ch-btn .ui-icon{width:18px;height:18px}.vc-btn .ui-icon{width:21px;height:21px}
+.ch-btn{color:#aeb3ba}.ch-btn:hover{color:var(--cyan);border-color:rgba(156,231,215,.22);box-shadow:0 5px 16px rgba(0,0,0,.18)}.ch-btn.gr:hover{color:var(--green)}.vc-btn.n{border:1px solid rgba(255,255,255,.12);background:rgba(24,29,37,.72)}.vc-btn.n:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.22);transform:translateY(-2px)}.vc-btn.end{background:#e45b65;box-shadow:0 8px 24px rgba(228,91,101,.25)}.vc-btn.end:hover{background:#ef6872}.vc-btn.act{background:var(--cyan);color:#10211e;border-color:transparent}
+.tools-view{width:100%;height:100%;min-height:0;overflow:auto;position:relative;z-index:1;background:radial-gradient(ellipse 55% 45% at 95% 0%,rgba(182,167,245,.075),transparent 72%),#0d1014;color:var(--t1)}
+.tools-head{display:flex;align-items:center;gap:16px;padding:27px clamp(20px,4vw,58px) 23px;border-bottom:1px solid var(--bdr);background:rgba(17,20,26,.82)}
+.tools-back{display:none;width:38px;height:38px;border:1px solid var(--bdr2);border-radius:12px;background:#1b2028;color:var(--t1);font-size:25px;line-height:1;cursor:pointer}
+.tools-heading{min-width:0}.tools-eyebrow,.share-kicker{font-size:9px;font-weight:700;letter-spacing:.15em;color:var(--cyan);text-transform:uppercase}
+.tools-heading h1{margin-top:5px;font-size:24px;letter-spacing:-.7px}.tools-heading p{margin-top:5px;color:var(--t2);font-size:11px;line-height:1.5}
+.tools-secure{margin-left:auto;display:flex;align-items:center;gap:8px;padding:8px 11px;background:rgba(135,214,176,.06);border:1px solid rgba(135,214,176,.15);border-radius:20px;color:#a5dfc2;font-size:10px;white-space:nowrap}
+.tools-secure-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(135,214,176,.45)}
+.tools-content{width:min(1120px,100%);margin:0 auto;padding:clamp(19px,3.5vw,42px) clamp(15px,4vw,58px) 52px}
+.share-intro{display:flex;align-items:center;gap:20px;padding:22px 24px;margin-bottom:24px;background:linear-gradient(115deg,rgba(156,231,215,.095),rgba(182,167,245,.055));border:1px solid rgba(156,231,215,.16);border-radius:19px}
+.share-intro-icon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#a7e8d8,#7ecbbb);color:#11211e;font-size:25px;box-shadow:0 10px 25px rgba(117,203,187,.14)}
+.share-intro h2{margin-top:6px;font-size:19px;letter-spacing:-.45px}.share-intro p{max-width:640px;margin-top:6px;color:var(--t2);font-size:11px;line-height:1.7}
+.tools-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:17px;align-items:start}
+.tools-card{padding:20px;background:rgba(17,20,26,.9);border:1px solid var(--bdr);border-radius:17px;box-shadow:0 12px 35px rgba(0,0,0,.12)}
+.tools-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.tools-card h2{margin-top:6px;font-size:15px;letter-spacing:-.3px}
+.online-count{padding:5px 9px;border:1px solid var(--bdr);border-radius:20px;color:var(--t2);font-size:9px;white-space:nowrap}
+.tools-search{display:flex;align-items:center;gap:8px;margin:2px 0 12px;padding:9px 11px;background:#0d1015;border:1px solid var(--bdr);border-radius:10px;color:var(--t3)}.tools-search input{width:100%;border:0;outline:0;background:transparent;color:var(--t1);font-size:10px}.tools-search input::placeholder{color:var(--t3)}
+.tools-contact-list{display:grid;gap:7px}
+.tools-contact{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--bdr);border-radius:13px;background:#141920;transition:border-color .16s,background .16s}
+.tools-contact:hover{border-color:rgba(156,231,215,.2);background:#181f24}
+.tools-contact-avatar{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:13px;color:#fff;font-size:13px;font-weight:700;flex:0 0 40px}
+.tools-contact-avatar:after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border:2px solid #141920;border-radius:50%;background:var(--green)}
+.tools-contact-info{min-width:0;flex:1}.tools-contact-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:650}.tools-contact-user{margin-top:3px;color:var(--t3);font-size:9px}
+.tools-share-btn{padding:8px 11px;border:1px solid rgba(156,231,215,.2);border-radius:9px;background:rgba(156,231,215,.1);color:var(--cyan);font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
+.tools-share-btn:hover{background:rgba(156,231,215,.17)}.tools-share-btn:disabled{opacity:.45;cursor:wait}
+.tools-empty{padding:22px 12px;text-align:center;border:1px dashed var(--bdr2);border-radius:13px;color:var(--t2);font-size:11px;line-height:1.6}
+.tools-empty button{margin-top:10px;padding:8px 11px;border:1px solid var(--bdr2);border-radius:9px;background:#20252d;color:var(--t1);font-size:10px;cursor:pointer}
+.tools-steps-card{padding:21px}.tools-steps-card>h2{font-size:17px;margin-bottom:17px}
+.tools-step{display:flex;gap:11px;padding:12px 0;border-top:1px solid var(--bdr)}.tools-step>span{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:9px;background:rgba(156,231,215,.08);color:var(--cyan);font:600 9px 'JetBrains Mono',monospace}
+.tools-step strong{display:block;margin-top:2px;font-size:11px}.tools-step p{margin-top:4px;color:var(--t2);font-size:10px;line-height:1.55}
+.tools-note{display:flex;gap:9px;margin-top:15px;padding:11px;background:rgba(231,189,121,.055);border:1px solid rgba(231,189,121,.13);border-radius:11px;color:var(--amber)}.tools-note span{font-size:13px}.tools-note p{color:#b5a88e;font-size:9px;line-height:1.6}
+@media(max-width:960px){.tools-columns{grid-template-columns:minmax(0,1fr)}.tools-steps-card{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.tools-steps-card>.share-kicker,.tools-steps-card>h2,.tools-note{grid-column:1/-1}}
+@media(max-width:760px){.tools-view{position:absolute;inset:0;width:100%;height:100%;z-index:4}.tools-head{padding:calc(12px + env(safe-area-inset-top)) 14px 13px;gap:10px}.tools-back{display:grid;place-items:center;flex:0 0 38px}.tools-heading h1{font-size:19px}.tools-heading p{font-size:9px}.tools-secure{padding:6px 8px;font-size:8px}.tools-content{padding:17px 12px calc(25px + env(safe-area-inset-bottom))}.share-intro{gap:12px;padding:16px;margin-bottom:13px;border-radius:16px}.share-intro-icon{width:45px;height:45px;flex-basis:45px;border-radius:14px;font-size:20px}.share-intro h2{font-size:15px}.share-intro p{font-size:10px}.tools-columns{gap:12px}.tools-card{padding:15px;border-radius:15px}.tools-steps-card{display:block}.tools-contact{padding:9px}.tools-share-btn{padding:8px}.tools-note{margin-top:12px}}\n+@media(max-width:390px){.tools-secure{display:none}.tools-heading p{max-width:245px}.tools-contact{gap:8px}.tools-contact-avatar{width:36px;height:36px;flex-basis:36px}.tools-share-btn{padding:7px 8px;font-size:9px}}\n+</style>
 </head>
 <body>
 <div class="netbar" id="netbar"></div>
+<div class="media-warning" id="media-warning" role="status">Phone calls need HTTPS. Configure TLS on the server and reopen this address securely.</div>
 
 <!-- LOADING -->
 <div id="loading">
@@ -364,18 +515,20 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
   </div>
   <div id="auth-err" class="errbox"></div>
   <div id="server-help" class="infobox" style="display:none"></div>
-  <div class="infobox">🔒 <span>Zero-knowledge auth — no password stored on server. All data auto-wipes on logout.</span></div>
+  <div class="infobox">🔒 <span>Accounts use salted scrypt password hashes. For secure phone calls over a network, open the app using HTTPS.</span></div>
   <div id="login-f">
     <div class="field"><label>Username</label><input id="l-user" placeholder="your_username" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"></div>
-    <div class="field"><label>Display Name</label><input id="l-name" placeholder="How others see you" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="field"><label>Password</label><input id="l-password" type="password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
     <button class="btn-p" id="login-btn" onclick="doLogin()">Sign In Securely</button>
   </div>
   <div id="reg-f" style="display:none">
     <div class="field"><label>Username</label><input id="r-user" placeholder="choose_username (2-20 chars)" autocomplete="username"></div>
     <div class="field"><label>Display Name</label><input id="r-name" placeholder="Your name" onkeydown="if(event.key==='Enter')doRegister()"></div>
-    <button class="btn-p" onclick="doRegister()">Create Session</button>
+    <div class="field"><label>Password (10+ characters)</label><input id="r-password" type="password" placeholder="Create a strong password" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()"></div>
+    <button class="btn-p" id="register-btn" onclick="doRegister()">Create Account</button>
   </div>
-  <div class="enc-notice">🛡️ ECDH key pair generated locally &bull; AES-256-GCM encryption &bull; Forward secrecy</div>
+  <label style="display:flex;align-items:flex-start;gap:8px;margin-top:14px;color:var(--t2);font-size:11px;line-height:1.5"><input id="save-local-history" type="checkbox" style="accent-color:var(--cyan);margin-top:2px">Save encrypted text and voice history on this device. Unlock with your password after signing in; file attachments stay temporary.</label>
+  <div class="enc-notice">🛡️ ECDH keys are generated locally. Keep your password safe; account recovery is not available.</div>
   <div class="srv-status"><div class="srv-dot" id="srv-dot"></div><span id="srv-txt">Connecting...</span></div>
 </div>
 </div>
@@ -389,6 +542,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
   <div class="rail-logo">💬</div>
   <button class="rail-btn on" id="rnav-chats" onclick="railNav('chats')" title="Chats">💬</button>
   <button class="rail-btn" id="rnav-online" onclick="railNav('online')" title="Online Users">🌐</button>
+  <button class="rail-btn" id="rnav-tools" onclick="railNav('tools')" title="Screen Share Tools" aria-label="Screen Share Tools">▣</button>
   <button class="rail-btn" id="rnav-group" onclick="openGroupModal()" title="Group Call">📞</button>
   <div class="rail-sp"></div>
   <div class="rail-av" id="rail-av" onclick="toggleProfile()" title="Profile"></div>
@@ -404,6 +558,9 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
     <button class="pp-sbtn" onclick="setStatus('away')">🟡 Away</button>
     <button class="pp-sbtn" onclick="setStatus('dnd')">🔴 Do Not Disturb</button>
   </div>
+  <div id="local-history-status" style="font-size:10px;color:var(--t2);line-height:1.4;margin:8px 0">Local chat history is off</div>
+  <button class="pp-sbtn" style="width:100%;margin-bottom:8px" onclick="unlockLocalHistory()">🔐 Unlock local history</button>
+  <button class="pp-sbtn" style="width:100%;margin-bottom:8px;color:#FCA5A5" onclick="eraseLocalHistory()">Erase local history</button>
   <button class="pp-logout" onclick="doLogout()">🚪 Sign Out & Wipe Data</button>
 </div>
 
@@ -416,6 +573,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
   <div class="sb-acts">
     <button class="sb-abtn" onclick="openAddModal()">+ Add</button>
     <button class="sb-abtn" onclick="railNav('online')">🌐 Online</button>
+    <button class="sb-abtn" onclick="railNav('tools')">▣ Share screen</button>
     <button class="sb-abtn" id="enc-filter" onclick="toggleEncFilter()">🔒 E2E</button>
   </div>
   <div class="clist" id="clist"></div>
@@ -430,8 +588,41 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
     <div class="e2e-badge">🛡️ ECDH + AES-256-GCM + Forward Secrecy</div>
   </div>
 
+  <section class="tools-view" id="tools-view" aria-labelledby="tools-title" style="display:none">
+    <header class="tools-head">
+      <button class="tools-back" onclick="closeToolsView()" aria-label="Back to messages">‹</button>
+      <div class="tools-heading">
+        <div class="tools-eyebrow">NEX TALK TOOLS</div>
+        <h1 id="tools-title">Screen share</h1>
+        <p>Show your display to someone you trust, then grant control only if you choose.</p>
+      </div>
+      <div class="tools-secure"><span class="tools-secure-dot"></span>Private call</div>
+    </header>
+    <div class="tools-content">
+      <section class="share-intro">
+        <div class="share-intro-icon">▣</div>
+        <div><div class="share-kicker">LIVE COLLABORATION</div><h2>Share what you’re working on</h2><p>Choose an online contact to start a direct screen-share call. You’ll see a fresh access code if you want to allow remote control.</p></div>
+      </section>
+      <div class="tools-columns">
+        <section class="tools-card tools-contacts-card">
+          <div class="tools-card-head"><div><div class="share-kicker">START A SESSION</div><h2>Choose a contact</h2></div><span class="online-count" id="tools-online-count">0 online</span></div>
+          <label class="tools-search"><span>⌕</span><input id="tools-search" placeholder="Search online contacts" oninput="renderTools()"></label>
+          <div class="tools-contact-list" id="tools-contact-list"></div>
+        </section>
+        <aside class="tools-card tools-steps-card">
+          <div class="share-kicker">BUILT FOR TRUST</div><h2>You’re in control</h2>
+          <div class="tools-step"><span>01</span><div><strong>Pick who can see</strong><p>Only the selected contact is invited to your screen-share call.</p></div></div>
+          <div class="tools-step"><span>02</span><div><strong>Share a fresh code</strong><p>The eight-digit code changes for each session and expires after five minutes.</p></div></div>
+          <div class="tools-step"><span>03</span><div><strong>Approve control yourself</strong><p>Mouse and keyboard stay off until you approve the contact on your screen.</p></div></div>
+          <div class="tools-note"><span>ⓘ</span><p>Remote control needs the Windows helper running on the computer being shared. Share the primary display for accurate pointer control.</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <div id="chat-view" style="display:none;flex-direction:column;height:100%">
     <div class="chat-hd">
+      <button class="ch-btn chat-back" onclick="closeChatView()" aria-label="Back to contacts" title="Back" style="display:none">‹</button>
       <div class="ch-av" id="ch-av"><div class="live-ring" id="live-ring"></div></div>
       <div class="ch-info">
         <div class="ch-name" id="ch-name"></div>
@@ -441,8 +632,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
         </div>
       </div>
       <div class="ch-acts">
-        <button class="ch-btn gr" onclick="initiateCall('audio')" title="Voice Call">📞</button>
-        <button class="ch-btn bl" onclick="initiateCall('video')" title="HD Video Call">📹</button>
+        <button class="ch-btn gr" onclick="initiateCall('audio')" title="Voice call" aria-label="Start voice call"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5 8.3 3l2.2 4.2-2 1.7a14 14 0 0 0 6.6 6.6l1.7-2 4.2 2.2-1.5 3.3a2 2 0 0 1-2.1 1.1A17.5 17.5 0 0 1 3.9 6.6 2 2 0 0 1 5 4.5Z"/></svg></button>
+        <button class="ch-btn bl" onclick="initiateCall('video')" title="Video call" aria-label="Start video call"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="m15.5 10 5-3v10l-5-3z"/></svg></button>
         <button class="ch-btn bl" onclick="startScreenShare()" title="Share Screen">🖥️</button>
         <button class="ch-btn" onclick="openGroupModal()" title="Group">👥</button>
       </div>
@@ -487,12 +678,13 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
           <button class="in-btn" onclick="toggleEmoji()" title="Emoji">😊</button>
           <button class="in-btn" id="sd-btn" onclick="toggleSD()" title="Self-Destruct">💣</button>
           <button class="in-btn" onclick="startVoice()" title="Voice Message">🎙️</button>
-          <button class="in-btn" onclick="triggerFile()" title="Attach File">📎</button>
+          <label class="in-btn" title="Attach file" aria-label="Attach file" style="position:relative;overflow:hidden">📎
+            <input type="file" id="file-in" class="file-picker" onchange="handleFiles(event)" multiple>
+          </label>
         </div>
         <button class="send-btn" onclick="sendMsg()">➤</button>
       </div>
       <div id="sd-active" style="font-size:10px;color:var(--red);margin-top:4px;display:none">💣 Self-destruct: <span id="sd-label"></span></div>
-      <input type="file" id="file-in" style="display:none" onchange="handleFiles(event)" multiple>
     </div>
   </div>
 </div>
@@ -508,7 +700,31 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
     <div class="cstatus connecting" id="vc-status">Connecting</div>
   </div>
   <video id="remote-vid" autoplay playsinline></video>
+  <div id="group-video-grid" class="group-video-grid"></div>
   <video id="screen-vid" autoplay playsinline style="display:none"></video>
+  <div class="control-panel" id="control-panel">
+    <div id="control-owner" style="display:none">
+      <h3>Remote control access</h3>
+      <p id="control-owner-state">Share this one-time code with your contact. It changes each session and expires after five minutes.</p>
+      <code class="control-code" id="control-code">••••••••</code>
+      <p>Approve each request here. Share the primary display for accurate pointer control.</p>
+      <div class="control-row"><button class="control-action" onclick="renewControlCode()">New code</button><button class="control-action danger" onclick="stopRemoteControl()">Stop control</button></div>
+    </div>
+    <div id="control-viewer" style="display:none">
+      <h3>Request remote control</h3>
+      <p>Enter the fresh eight-digit code shown by the screen owner. They must approve your request.</p>
+      <div class="control-row"><input id="control-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="8-digit code" onkeydown="if(event.key==='Enter')requestRemoteControl()"><button class="control-action" onclick="requestRemoteControl()">Request</button></div>
+      <p class="control-state" id="control-viewer-state">Click the shared screen after access is approved to send mouse and keyboard.</p>
+      <div class="control-row"><button class="control-action danger" onclick="stopRemoteControl()">Stop control</button></div>
+    </div>
+  </div>
+  <div class="control-approval" id="control-approval">
+    <div class="control-approval-card">
+      <h2>Allow remote control?</h2>
+      <p><strong id="control-requester"></strong> entered your current one-time code and wants to control this computer’s mouse and keyboard. Approve only if you trust this person.</p>
+      <div class="inc-btns"><button class="dec" onclick="decideRemoteControl(false)">Decline</button><button class="acc" onclick="decideRemoteControl(true)">Approve</button></div>
+    </div>
+  </div>
   <video id="local-vid" autoplay playsinline muted></video>
   <div class="call-dur" id="call-dur">00:00</div>
   <div class="vc-quality" id="vc-quality">HD 1080p</div>
@@ -525,11 +741,12 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
     <span class="vc-react-btn" onclick="sendCallReaction('🎉')">🎉</span>
   </div>
   <div class="vc-ctrls">
-    <button class="vc-btn n" id="vc-mute" onclick="toggleMute()" title="Mute">🎤</button>
-    <button class="vc-btn n" id="vc-cam" onclick="toggleCam()" title="Camera">📹</button>
+    <button class="vc-btn n" id="vc-mute" onclick="toggleMute()" title="Mute microphone" aria-label="Mute microphone"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg></button>
+    <button class="vc-btn n" id="vc-cam" onclick="toggleCam()" title="Turn camera off" aria-label="Turn camera off"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3z"/></svg></button>
     <button class="vc-btn n" id="vc-screen" onclick="startScreenShare()" title="Share Screen">🖥️</button>
+    <button class="vc-btn n" id="vc-control" onclick="toggleControlPanel()" title="Remote control">⌖</button>
     <button class="vc-btn end" onclick="endCall()">📵</button>
-    <button class="vc-btn n" id="vc-spk" onclick="toggleSpk()" title="Speaker">🔊</button>
+    <button class="vc-btn n" id="vc-spk" onclick="toggleSpk()" title="Mute speaker" aria-label="Mute speaker"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg></button>
     <button class="vc-btn n" onclick="toggleReactBar()" title="React">😊</button>
     <button class="vc-btn n" onclick="toggleRTCStats()" title="Stats">📊</button>
   </div>
@@ -548,6 +765,11 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 </div>
 
 <!-- GROUP MODAL -->
+<div class="group-incoming" id="group-incoming">
+  <h3 id="group-incoming-title" style="text-align:center;margin-bottom:8px">Group call invitation</h3>
+  <p id="group-incoming-detail" style="text-align:center;color:var(--t2);font-size:12px;margin-bottom:16px"></p>
+  <div class="inc-btns"><button class="dec" onclick="declineGroupCall()">Decline</button><button class="acc" onclick="joinGroupCall()">Join call</button></div>
+</div>
 <div class="mbg" id="group-modal">
 <div class="mcard">
   <h2>🎙️ Group Call</h2>
@@ -649,9 +871,130 @@ const CryptoEngine = {
   }
 };
 
+const LocalHistory = {
+  dbPromise: null,
+  open() {
+    if (this.dbPromise) return this.dbPromise;
+    this.dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open('nextcall-encrypted-history', 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains('messages')) db.createObjectStore('messages', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('vaults')) db.createObjectStore('vaults', { keyPath: 'username' });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('IndexedDB unavailable'));
+    });
+    return this.dbPromise;
+  },
+  request(store, method, value) {
+    return this.open().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(store, method === 'getAll' ? 'readonly' : 'readwrite');
+      const req = method === 'getAll' ? tx.objectStore(store).getAll() : tx.objectStore(store)[method](value);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('Local history storage failed'));
+    }));
+  },
+  async derive(password, salt) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  },
+  async seal(key, value) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const bytes = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(value)));
+    return { iv: Array.from(iv), data: Array.from(new Uint8Array(bytes)) };
+  },
+  async unseal(key, record) {
+    const bytes = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(record.iv) }, key, new Uint8Array(record.data));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  },
+  async enable(username, password) {
+    let vault = await this.request('vaults', 'get', username);
+    if (!vault) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await this.derive(password, salt);
+      const check = await this.seal(key, { ok: 'nextcall-local-history' });
+      vault = { username, salt: Array.from(salt), check };
+      await this.request('vaults', 'put', vault);
+    } else {
+      const key = await this.derive(password, new Uint8Array(vault.salt));
+      const check = await this.unseal(key, vault.check).catch(() => null);
+      if (check?.ok !== 'nextcall-local-history') throw new Error('Password does not unlock this device’s history.');
+    }
+    const saltBytes = new Uint8Array(vault.salt);
+    S.localHistoryKey = await this.derive(password, saltBytes);
+    S.localHistoryEnabled = true;
+    localStorage.setItem(`nextcall.history.${username}`, 'on');
+    document.getElementById('local-history-status').textContent = 'Encrypted local history is on';
+    await this.mergeAll(username);
+  },
+  async unlock(username, password) {
+    const vault = await this.request('vaults', 'get', username);
+    if (!vault) return this.enable(username, password);
+    const key = await this.derive(password, new Uint8Array(vault.salt));
+    const check = await this.unseal(key, vault.check).catch(() => null);
+    if (check?.ok !== 'nextcall-local-history') throw new Error('Incorrect password for local history.');
+    S.localHistoryKey = key;
+    S.localHistoryEnabled = true;
+    localStorage.setItem(`nextcall.history.${username}`, 'on');
+    document.getElementById('local-history-status').textContent = 'Encrypted local history is unlocked';
+    await this.mergeAll(username);
+  },
+  async save(username, messages) {
+    if (!S.localHistoryKey || !S.localHistoryEnabled) return;
+    const storable = messages.filter(m => m && ['text', 'voice'].includes(m.type) && !m._deleted);
+    for (const msg of storable) {
+      const clean = Object.fromEntries(Object.entries(msg).filter(([key]) => !key.startsWith('_') || key === '_plain' || key === '_voiceB64'));
+      const encrypted = await this.seal(S.localHistoryKey, clean);
+      await this.request('messages', 'put', { id: `${username}:${msg.id}`, username, msgId: msg.id, savedAt: Date.now(), ...encrypted });
+    }
+    const all = (await this.request('messages', 'getAll')).filter(m => m.username === username).sort((a, b) => b.savedAt - a.savedAt);
+    for (const old of all.slice(500)) await this.request('messages', 'delete', old.id);
+  },
+  async remove(username, msgId) {
+    if (!username) return;
+    await this.request('messages', 'delete', `${username}:${msgId}`);
+  },
+  async erase(username) {
+    const records = (await this.request('messages', 'getAll')).filter(r => r.username === username);
+    for (const record of records) await this.request('messages', 'delete', record.id);
+    await this.request('vaults', 'delete', username);
+    localStorage.removeItem(`nextcall.history.${username}`);
+    if (S.me?.username === username) { S.localHistoryKey = null; S.localHistoryEnabled = false; }
+    document.getElementById('local-history-status').textContent = 'Local chat history is off';
+  },
+  async mergeAll(username) {
+    if (!S.localHistoryKey) return;
+    const records = (await this.request('messages', 'getAll')).filter(r => r.username === username);
+    const byPeer = new Map();
+    for (const record of records) {
+      try {
+        const msg = await this.unseal(S.localHistoryKey, record);
+        const peer = msg.from === username ? msg.to : msg.from;
+        if (!peer) continue;
+        const key = ck(username, peer);
+        if (!byPeer.has(key)) byPeer.set(key, []);
+        byPeer.get(key).push(msg);
+      } catch { /* Ignore a damaged individual record. */ }
+    }
+    for (const [key, local] of byPeer) {
+      const current = S.messages[key] || [];
+      const merged = new Map(local.map(m => [m.id, m]));
+      current.forEach(m => merged.set(m.id, { ...merged.get(m.id), ...m }));
+      S.messages[key] = [...merged.values()].sort((a, b) => a.time - b.time);
+    }
+    if (S.activeChat) renderMsgs();
+    renderList();
+  }
+};
+
 // ── APP STATE (all in RAM, zero persistence) ──
 const S = {
   me: null,
+  authToken: sessionStorage.getItem('nextcall.session') || null,
+  pendingPassword: null,
+  localHistoryKey: null,
+  localHistoryEnabled: false,
   socket: null,
   serverReady: false,
   myKeyPair: null,
@@ -681,6 +1024,13 @@ const S = {
   spkOff: false,
   screenSharing: false,
   restoreVideoAfterShare: false,
+  controlRole: null,
+  controlCallId: null,
+  controlCode: null,
+  controlDeviceInfo: '',
+  controlAgentToken: null,
+  controlAgentReady: false,
+  controlActive: false,
   reactBarOpen: false,
   showRTCStats: false,
   rtcStatsInt: null,
@@ -696,12 +1046,19 @@ const S = {
   voiceWaveInt: null,
   // Group
   groupSel: [],
+  groupPeers: {},
+  groupIceQueue: {},
+  roomId: null,
+  roomInvited: [],
+  roomHost: false,
+  pendingRoomInvite: null,
   incomingTimer: null,
   // Ratchet (simplified Double Ratchet)
   ratchetStates: {},    // username -> { sendCount, recvCount, rootKey }
   transferTuning: {
-    baseChunkSize: 192 * 1024,
-    burstChunks: 4
+    baseChunkSize: 768 * 1024,
+    burstChunks: 8,
+    maxInFlight: 6
   }
 };
 
@@ -747,8 +1104,23 @@ async function initSocket() {
     return;
   }
 
+  const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!window.isSecureContext && !localHost) {
+    setSrv(false);
+    showAuthErr('This address is not secure. On phones, use HTTPS before signing in or starting calls.');
+    showServerHelp('Configure TLS_KEY_PATH and TLS_CERT_PATH in the server environment, restart the server, then open its https:// address.');
+    return;
+  }
+
   // Generate ECDH key pair first
-  const {keyPair, publicKey} = await CryptoEngine.genKeyPair();
+  let keyPair, publicKey;
+  try { ({ keyPair, publicKey } = await CryptoEngine.genKeyPair()); }
+  catch (error) {
+    setSrv(false);
+    showAuthErr('Secure cryptography is unavailable. Open this app on localhost or use HTTPS.');
+    showServerHelp('Mobile browsers require HTTPS for secure cryptography, camera, and microphone access.');
+    return;
+  }
   S.myKeyPair = keyPair;
   S.myPublicKey = publicKey;
 
@@ -762,19 +1134,48 @@ async function initSocket() {
   S.socket.on('connect', () => {
     S.serverReady = true;
     setSrv(true); netBar();
-    if (S.me) S.socket.emit('auth:login', { username: S.me.username, name: S.me.name, publicKey: S.myPublicKey });
+    if (S.authToken) S.socket.emit('auth:resume', { token: S.authToken, publicKey: S.myPublicKey });
   });
-  S.socket.on('disconnect', () => { S.serverReady = false; setSrv(false); });
+  S.socket.on('disconnect', () => {
+    S.serverReady = false; setSrv(false);
+    if (S.controlAgentToken) resetRemoteControl();
+  });
   S.socket.on('connect_error', () => { S.serverReady = false; setSrv(false); });
 
   // AUTH
-  S.socket.on('auth:ok', ({ username, name }) => {
+  S.socket.on('auth:ok', async ({ username, name, sessionToken }) => {
     S.me = { username, name };
+    if (sessionToken) {
+      S.authToken = sessionToken;
+      sessionStorage.setItem('nextcall.session', sessionToken);
+    }
     S.socket.emit('contacts:get');
     showApp();
+    document.getElementById('l-password').value = '';
+    document.getElementById('r-password').value = '';
+    const password = S.pendingPassword;
+    S.pendingPassword = null;
+    if (password && document.getElementById('save-local-history').checked) {
+      try { await LocalHistory.enable(username, password); }
+      catch (error) { toast(`Local history could not be enabled: ${error.message}`, 'err'); }
+    } else if (localStorage.getItem(`nextcall.history.${username}`) === 'on') {
+      document.getElementById('local-history-status').textContent = 'Encrypted local history is locked';
+    }
   });
-  S.socket.on('auth:err', ({ msg }) => showAuthErr(msg));
-  S.socket.on('auth:kicked', ({ reason }) => { toast('⚠️ ' + reason, 'err'); doLogout(); });
+  S.socket.on('auth:err', ({ msg }) => {
+    if (String(msg).startsWith('Session expired')) { sessionStorage.removeItem('nextcall.session'); S.authToken = null; }
+    S.pendingPassword = null;
+    document.getElementById('login-btn').disabled = false;
+    document.getElementById('login-btn').textContent = 'Sign In Securely';
+    document.getElementById('register-btn').disabled = false;
+    document.getElementById('register-btn').textContent = 'Create Account';
+    showAuthErr(msg);
+  });
+  S.socket.on('auth:kicked', ({ reason }) => {
+    sessionStorage.removeItem('nextcall.session'); S.authToken = null;
+    wipeAll(); document.getElementById('app').style.display = 'none'; document.getElementById('auth').style.display = 'flex';
+    toast('⚠️ ' + reason, 'err');
+  });
   S.socket.on('auth:loggedout', wipeAll);
 
   // USERS
@@ -785,6 +1186,7 @@ async function initSocket() {
       return f ? { ...c, status: f.status, publicKey: f.publicKey } : { ...c, status: 'offline' };
     });
     renderList();
+    renderTools();
   });
 
   // KEY EXCHANGE
@@ -796,7 +1198,7 @@ async function initSocket() {
   });
 
   // CONTACTS
-  S.socket.on('contacts:list', (list) => { S.contacts = list; renderList(); });
+  S.socket.on('contacts:list', (list) => { S.contacts = list; renderList(); renderTools(); });
   S.socket.on('contacts:added', async ({ username, name, publicKey }) => {
     if (!S.contacts.find(c => c.username === username)) {
       S.contacts.push({ username, name, status: 'online', publicKey });
@@ -805,6 +1207,7 @@ async function initSocket() {
         if (sk) S.sharedKeys[username] = sk;
       }
       renderList();
+      renderTools();
       toast(`✅ ${name} added`, 'ok');
     }
   });
@@ -827,14 +1230,20 @@ async function initSocket() {
       msg._downloadReady = false;
     }
     S.messages[key].push(msg);
+    LocalHistory.save(S.me.username, [msg]).catch(err => console.warn('[LOCAL HISTORY]', err));
     // Self destruct countdown
     if (msg.selfDestruct) schedSelfDestruct(msg, key);
     if (S.activeChat === msg.from) { renderMsgs(); S.socket.emit('msg:read', { msgId: msg.id, from: msg.from }); }
     else { S.unread[msg.from] = (S.unread[msg.from] || 0) + 1; renderList(); }
   });
 
-  S.socket.on('msg:history', async ({ with: w, msgs }) => {
+  S.socket.on('msg:history', async ({ with: w, msgs, deletedIds = [] }) => {
     const key = ck(S.me.username, w);
+    if (deletedIds.length) {
+      msgs = msgs.filter(msg => !deletedIds.includes(msg.id));
+      for (const msgId of deletedIds) await LocalHistory.remove(S.me.username, msgId);
+      S.socket.emit('msg:purged', { with: w, msgIds: deletedIds });
+    }
     // Decrypt all
     for (const msg of msgs) {
       if (msg.encrypted) {
@@ -849,7 +1258,29 @@ async function initSocket() {
       }
       if (msg.selfDestruct && !msg._sdScheduled) schedSelfDestruct(msg, key);
     }
-    S.messages[key] = msgs;
+    // A history response can race with live file chunks. Keep the live copy's
+    // volatile transfer state so an older history record cannot reset progress.
+    const liveMessages = S.messages[key] || [];
+    const historyIds = new Set(msgs.map(msg => msg.id));
+    const liveById = new Map(liveMessages.map(msg => [msg.id, msg]));
+    for (const msg of msgs) {
+      const live = liveById.get(msg.id);
+      if (!live || msg.type !== 'file') continue;
+      msg._transferProgress = Math.max(msg._transferProgress || 0, live._transferProgress || 0);
+      if (live._downloadReady) {
+        msg._downloadReady = true;
+        msg._downloadUrl = live._downloadUrl;
+        msg.fileSize = live.fileSize || msg.fileSize;
+        msg.fileSizeBytes = live.fileSizeBytes || msg.fileSizeBytes;
+      }
+      if (live._transferFailed) msg._transferFailed = true;
+    }
+    const messagesNotInHistory = liveMessages.filter(msg => !historyIds.has(msg.id));
+    S.messages[key] = [...msgs, ...messagesNotInHistory].sort((a, b) => a.time - b.time);
+    if (S.localHistoryKey) {
+      await LocalHistory.mergeAll(S.me.username);
+      LocalHistory.save(S.me.username, msgs).catch(err => console.warn('[LOCAL HISTORY]', err));
+    }
     if (S.activeChat === w) renderMsgs();
   });
 
@@ -867,10 +1298,17 @@ async function initSocket() {
   });
 
   S.socket.on('msg:deleted', ({ msgId }) => {
+    let peer = null;
     Object.keys(S.messages).forEach(k => {
       const idx = S.messages[k].findIndex(m => m.id === msgId);
-      if (idx > -1) { S.messages[k][idx]._deleted = true; renderMsgs(); }
+      if (idx > -1) {
+        const msg = S.messages[k][idx];
+        peer = msg.from === S.me?.username ? msg.to : msg.from;
+        msg._deleted = true; renderMsgs();
+      }
     });
+    if (S.me) LocalHistory.remove(S.me.username, msgId).catch(err => console.warn('[LOCAL HISTORY]', err));
+    if (peer) S.socket.emit('msg:purged', { with: peer, msgIds: [msgId] });
   });
 
   S.socket.on('msg:edited', async ({ msgId, newEncrypted, newIv, editedAt }) => {
@@ -880,6 +1318,7 @@ async function initSocket() {
       m.encrypted = newEncrypted; m.iv = newIv; m.editedAt = editedAt;
       const sk = S.sharedKeys[m.from];
       m._plain = await CryptoEngine.decrypt(sk, newEncrypted, newIv);
+      LocalHistory.save(S.me.username, [m]).catch(err => console.warn('[LOCAL HISTORY]', err));
       renderMsgs();
     }
   });
@@ -905,6 +1344,11 @@ async function initSocket() {
 
   S.socket.on('file:chunk', ({ from, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }) => {
     receiveFileChunk({ from, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes });
+  });
+  S.socket.on('file:failed', ({ msgId, reason }) => {
+    const msg = findMsgById(msgId);
+    if (msg) { msg._transferFailed = true; renderMsgs(); }
+    toast(`File transfer failed: ${reason || 'sender disconnected'}`, 'err');
   });
 
   // WEBRTC
@@ -957,13 +1401,148 @@ async function initSocket() {
 
   S.socket.on('call:reaction', ({ from, emoji }) => floatReaction(emoji));
   S.socket.on('call:quality', ({ quality }) => handleABRHint(quality));
-
-  // GROUP/ROOM
-  S.socket.on('room:invite', ({ roomId, from, fromName, callType }) => {
-    toast(`📞 ${fromName} invited you to a group ${callType} call`, 'warn');
+  S.socket.on('screen:state', ({ callId, active }) => {
+    if (!S.callState || S.callState.callId !== callId) return;
+    S.callState.isScreenShare = Boolean(active);
+    const screen = document.getElementById('screen-vid');
+    const remote = document.getElementById('remote-vid');
+    if (active && S.remoteStream) {
+      screen.srcObject = S.remoteStream; screen.style.display = 'block';
+      remote.style.display = 'none';
+      S.controlRole = 'viewer'; S.controlCallId = callId;
+      document.getElementById('control-viewer').style.display = 'block';
+      document.getElementById('control-owner').style.display = 'none';
+      document.getElementById('control-panel').classList.add('on');
+    } else if (!active) {
+      screen.style.display = 'none'; screen.srcObject = null; screen.classList.remove('remote-control');
+      remote.srcObject = S.remoteStream; remote.style.display = 'block';
+      stopRemoteControl(false);
+    }
   });
-  S.socket.on('room:peer-joined', ({ username, name }) => { toast(`👥 ${name} joined the call`, 'ok'); });
-  S.socket.on('room:peer-left', ({ username }) => { toast(`👋 ${username} left the call`, ''); });
+  S.socket.on('control:code', ({ callId, code, expiresAt }) => {
+    if (S.callState?.callId !== callId) return;
+    S.controlRole = 'owner'; S.controlCallId = callId; S.controlCode = code;
+    document.getElementById('control-code').textContent = code;
+    const peer = S.contacts.find(contact => contact.username === getCallPeer())?.name || getCallPeer() || 'your contact';
+    document.getElementById('control-owner-state').textContent = `${S.controlDeviceInfo ? `${S.controlDeviceInfo} · ` : ''}Code expires ${new Date(expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Share it with ${peer}.`;
+    document.getElementById('control-owner').style.display = 'block';
+    document.getElementById('control-viewer').style.display = 'none';
+    document.getElementById('control-panel').classList.add('on');
+    toast('Fresh remote-control code created', 'ok');
+  });
+  S.socket.on('control:request', ({ callId, fromName }) => {
+    if (S.controlCallId !== callId || S.controlRole !== 'owner') return;
+    document.getElementById('control-requester').textContent = fromName || 'Your contact';
+    document.getElementById('control-approval').classList.add('on');
+  });
+  S.socket.on('control:activate', async ({ callId, token }) => {
+    if (S.controlCallId !== callId || S.controlRole !== 'owner') return;
+    try {
+      const result = await controlAgentRequest('/arm', { token });
+      if (S.controlCallId !== callId || S.controlRole !== 'owner') {
+        controlAgentRequest('/disarm', { token }).catch(() => {}); return;
+      }
+      S.controlAgentToken = token;
+      S.socket.emit('control:ready', { callId, ready: Boolean(result.ready) });
+    } catch (error) {
+      S.socket.emit('control:ready', { callId, ready: false, reason: error.message });
+      toast(`Remote-control helper unavailable: ${error.message}`, 'err');
+    }
+  });
+  S.socket.on('control:input', ({ callId, input }) => {
+    if (S.controlRole === 'owner' && S.controlCallId === callId && S.controlAgentToken) {
+      controlAgentRequest('/input', { token: S.controlAgentToken, input }, 900).catch(() => {});
+    }
+  });
+  S.socket.on('control:active', ({ callId }) => {
+    if (S.controlCallId === callId) document.getElementById('control-owner-state').textContent = 'Remote control is active. You can stop it at any time.';
+  });
+  S.socket.on('control:granted', ({ callId, ownerName }) => {
+    if (S.controlCallId !== callId) return;
+    S.controlActive = true;
+    const video = document.getElementById('screen-vid');
+    video.classList.add('remote-control'); video.tabIndex = 0;
+    document.getElementById('control-viewer-state').textContent = `Control approved by ${ownerName || 'screen owner'}. Click the shared display to control it.`;
+    document.getElementById('control-panel').classList.add('on');
+  });
+  S.socket.on('control:waiting', ({ callId }) => {
+    if (S.controlCallId === callId) document.getElementById('control-viewer-state').textContent = 'Request sent. Waiting for the screen owner to approve.';
+  });
+  S.socket.on('control:denied', ({ callId, reason }) => {
+    if (S.controlCallId !== callId) return;
+    document.getElementById('control-approval').classList.remove('on');
+    if (S.controlRole === 'owner') {
+      document.getElementById('control-owner-state').textContent = reason || 'Control request declined.';
+      const token = S.controlAgentToken;
+      S.controlAgentToken = null; S.controlActive = false;
+      if (token) controlAgentRequest('/disarm', { token }).catch(() => {});
+    }
+    else document.getElementById('control-viewer-state').textContent = reason || 'Control request declined.';
+    toast(reason || 'Remote control declined', 'warn');
+  });
+  S.socket.on('control:revoked', ({ callId }) => {
+    if (S.controlCallId !== callId) return;
+    resetRemoteControl();
+  });
+
+  // GROUP/ROOM mesh signaling
+  S.socket.on('room:invite', invite => {
+    S.pendingRoomInvite = invite;
+    document.getElementById('group-incoming-title').textContent = `${invite.fromName} invited you`;
+    document.getElementById('group-incoming-detail').textContent = `${invite.callType === 'audio' ? 'Audio' : 'Video'} group call · ${invite.participants.length} people`;
+    document.getElementById('group-incoming').classList.add('on');
+  });
+  S.socket.on('room:created', ({ roomId }) => {
+    S.roomId = roomId; S.roomHost = true;
+    S.callState = { roomId, callId: roomId, group: true, type: 'video' };
+    S.socket.emit('room:join', { roomId });
+  });
+  S.socket.on('room:ok', async ({ roomId, participants }) => {
+    S.roomId = roomId;
+    S.callState = { ...(S.callState || {}), roomId, callId: roomId, group: true, type: S.callState?.type || 'video' };
+    if (!document.getElementById('vcall').classList.contains('on')) openCallUI('group', 'Group call', 'video');
+    document.getElementById('group-video-grid').classList.add('on');
+    document.getElementById('remote-vid').style.display = 'none';
+    document.getElementById('vc-ph').style.display = 'flex';
+    document.getElementById('vc-status').textContent = 'Waiting for others…';
+    for (const peer of participants) if (peer !== S.me.username) await createGroupPeer(peer, true);
+  });
+  S.socket.on('room:peer-joined', ({ username, name }) => toast(`👥 ${name || username} joined`, 'ok'));
+  S.socket.on('room:peer-left', ({ username }) => { dropGroupPeer(username); toast(`👋 ${username} left`, ''); });
+  S.socket.on('room:invite-declined', ({ username }) => toast(`${username} declined the group call`, ''));
+  S.socket.on('room:ended', ({ reason }) => { toast(reason || 'Group call ended', ''); closeCall(); });
+  S.socket.on('room:err', ({ msg }) => { toast(msg || 'Group call failed', 'err'); closeCall(); });
+  S.socket.on('room:offer', async ({ from, offer, roomId }) => {
+    if (roomId !== S.roomId || !S.localStream) return;
+    try {
+      const pc = await createGroupPeer(from, false);
+      await pc.setRemoteDescription(new RTCSessionDescription(offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      S.socket.emit('room:answer', { roomId, to: from, answer: pc.localDescription, callId: roomId });
+      for (const candidate of S.groupIceQueue[from] || []) await pc.addIceCandidate(candidate);
+      S.groupIceQueue[from] = [];
+    } catch (error) { console.error('[ROOM:OFFER]', error); toast(`Could not connect to ${from}`, 'err'); }
+  });
+  S.socket.on('room:answer', async ({ from, answer, roomId }) => {
+    const pc = S.groupPeers[from];
+    if (!pc || roomId !== S.roomId) return;
+    try {
+      await pc.setRemoteDescription(new RTCSessionDescription(answer));
+      for (const candidate of S.groupIceQueue[from] || []) await pc.addIceCandidate(candidate);
+      S.groupIceQueue[from] = [];
+    } catch (error) { console.warn('[ROOM:ANSWER]', error); }
+  });
+  S.socket.on('room:ice', async ({ from, candidate, roomId }) => {
+    if (!candidate || roomId !== S.roomId) return;
+    const pc = S.groupPeers[from];
+    if (!pc || !pc.remoteDescription) {
+      (S.groupIceQueue[from] ||= []).push(new RTCIceCandidate(candidate));
+      return;
+    }
+    try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); }
+    catch (error) { console.warn('[ROOM:ICE]', error); }
+  });
 }
 
 // ── AUTH ──
@@ -978,23 +1557,50 @@ function showAuthErr(m) { const e = document.getElementById('auth-err'); e.textC
 function hideAuthErr() { document.getElementById('auth-err').style.display = 'none'; }
 
 function doLogin() {
+  if (!S.socket?.connected) { showAuthErr('Server is disconnected. Wait for it to reconnect and try again.'); return; }
   const u = document.getElementById('l-user').value.trim().toLowerCase();
-  const n = document.getElementById('l-name').value.trim();
+  const password = document.getElementById('l-password').value;
   if (!u) { showAuthErr('Enter username'); return; }
-  if (!n) { showAuthErr('Enter your name'); return; }
+  if (!password) { showAuthErr('Enter your password'); return; }
   if (!/^[a-z0-9_]{2,20}$/.test(u)) { showAuthErr('Username: 2-20 chars, a-z 0-9 _'); return; }
   const btn = document.getElementById('login-btn');
   btn.disabled = true; btn.textContent = 'Connecting...';
-  S.socket.emit('auth:login', { username: u, name: n, publicKey: S.myPublicKey });
-  setTimeout(() => { btn.disabled = false; btn.textContent = 'Sign In Securely'; }, 5000);
+  S.pendingPassword = password;
+  S.socket.emit('auth:login', { username: u, password, publicKey: S.myPublicKey });
+  setTimeout(() => { if (!S.me && S.pendingPassword) { S.pendingPassword = null; btn.disabled = false; btn.textContent = 'Sign In Securely'; showAuthErr('Sign in timed out. Check your connection and try again.'); } }, 12000);
 }
 
 function doRegister() {
+  if (!S.socket?.connected) { showAuthErr('Server is disconnected. Wait for it to reconnect and try again.'); return; }
   const u = document.getElementById('r-user').value.trim().toLowerCase();
   const n = document.getElementById('r-name').value.trim();
+  const password = document.getElementById('r-password').value;
   if (!u || !n) { showAuthErr('Fill all fields'); return; }
   if (!/^[a-z0-9_]{2,20}$/.test(u)) { showAuthErr('Username: 2-20 chars'); return; }
-  S.socket.emit('auth:login', { username: u, name: n, publicKey: S.myPublicKey });
+  if (password.length < 10) { showAuthErr('Password must be at least 10 characters.'); return; }
+  const btn = document.getElementById('register-btn');
+  btn.disabled = true; btn.textContent = 'Creating account...';
+  S.pendingPassword = password;
+  S.socket.emit('auth:register', { username: u, name: n, password, publicKey: S.myPublicKey });
+  setTimeout(() => { if (!S.me && S.pendingPassword) { S.pendingPassword = null; btn.disabled = false; btn.textContent = 'Create Account'; showAuthErr('Registration timed out. Check your connection and try again.'); } }, 12000);
+}
+
+async function unlockLocalHistory() {
+  if (!S.me) return;
+  const password = window.prompt('Enter your account password to unlock encrypted local chat history:');
+  if (!password) return;
+  try {
+    await LocalHistory.unlock(S.me.username, password);
+    toast('Encrypted local history unlocked on this device', 'ok');
+  } catch (error) {
+    toast(error.message || 'Could not unlock local history', 'err');
+  }
+}
+
+async function eraseLocalHistory() {
+  if (!S.me || !confirm('Permanently erase this account’s encrypted chat history from this device?')) return;
+  try { await LocalHistory.erase(S.me.username); toast('Encrypted local history erased', 'ok'); }
+  catch (error) { toast(`Could not erase local history: ${error.message}`, 'err'); }
 }
 
 function showApp() {
@@ -1022,7 +1628,9 @@ function showApp() {
 }
 
 function doLogout() {
-  if (!confirm('Sign out? All encrypted messages will be permanently wiped.')) return;
+  if (!confirm('Sign out? Server session data and keys will be cleared. Encrypted local history stays on this device until you erase it.')) return;
+  sessionStorage.removeItem('nextcall.session');
+  S.authToken = null; S.localHistoryKey = null;
   document.getElementById('profile-pop').classList.remove('on');
   S.socket.emit('auth:logout');
   setTimeout(() => {
@@ -1036,7 +1644,15 @@ function doLogout() {
 function wipeAll() {
   S.me = null; S.contacts = []; S.messages = {}; S.activeChat = null;
   S.sharedKeys = {}; S.unread = {}; S.groupSel = []; S.callState = null;
+  S.authToken = null; S.pendingPassword = null; S.localHistoryKey = null; S.localHistoryEnabled = false;
   S.ratchetStates = {}; S.onlineUsers = [];
+  document.getElementById('tools-view').style.display = 'none';
+  document.getElementById('rnav-tools')?.classList.remove('on');
+  document.getElementById('rnav-online')?.classList.remove('on');
+  document.getElementById('rnav-chats')?.classList.add('on');
+  document.getElementById('empty-state').style.display = 'flex';
+  document.getElementById('chat-view').style.display = 'none';
+  document.getElementById('app').classList.remove('chat-open');
   closeCall(); console.log('[WIPE] All session data destroyed');
 }
 
@@ -1053,10 +1669,90 @@ function toggleProfile() {
 
 // ── LIST / CONTACTS ──
 function railNav(v) {
-  ['chats','online'].forEach(x => document.getElementById('rnav-' + x)?.classList.remove('on'));
+  ['chats','online','tools'].forEach(x => document.getElementById('rnav-' + x)?.classList.remove('on'));
   document.getElementById('rnav-' + v)?.classList.add('on');
-  document.getElementById('sb-title').textContent = v === 'chats' ? 'Messages' : 'Online';
+  document.getElementById('sb-title').textContent = v === 'chats' ? 'Messages' : v === 'online' ? 'Online' : 'Screen share';
+  const tools = document.getElementById('tools-view');
+  if (v === 'tools') {
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('chat-view').style.display = 'none';
+    tools.style.display = 'flex';
+    document.getElementById('app').classList.add('chat-open');
+    renderTools();
+  } else {
+    tools.style.display = 'none';
+    document.getElementById('app').classList.remove('chat-open');
+    if (S.activeChat) {
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('chat-view').style.display = 'flex';
+    } else {
+      document.getElementById('empty-state').style.display = 'flex';
+      document.getElementById('chat-view').style.display = 'none';
+    }
+  }
   renderList('');
+}
+
+function closeToolsView() {
+  document.getElementById('tools-view').style.display = 'none';
+  document.getElementById('rnav-tools')?.classList.remove('on');
+  document.getElementById('rnav-chats')?.classList.add('on');
+  document.getElementById('sb-title').textContent = 'Messages';
+  if (S.activeChat) {
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('chat-view').style.display = 'flex';
+  } else {
+    document.getElementById('empty-state').style.display = 'flex';
+    document.getElementById('chat-view').style.display = 'none';
+  }
+  document.getElementById('app').classList.remove('chat-open');
+  renderList('');
+}
+
+function renderTools() {
+  const list = document.getElementById('tools-contact-list');
+  if (!list) return;
+  const online = S.contacts.filter(contact => contact.status === 'online');
+  const query = document.getElementById('tools-search')?.value.trim().toLowerCase() || '';
+  const matches = online.filter(contact => !query || contact.name.toLowerCase().includes(query) || contact.username.toLowerCase().includes(query));
+  document.getElementById('tools-online-count').textContent = `${online.length} online`;
+  list.replaceChildren();
+  if (!matches.length) {
+    const empty = document.createElement('div');
+    empty.className = 'tools-empty';
+    empty.innerHTML = query ? 'No online contacts match that search.' : 'No contacts are online right now.<br>Bring a contact online or find someone available.';
+    if (!query) {
+      const discover = document.createElement('button');
+      discover.textContent = 'Browse online users';
+      discover.onclick = () => railNav('online');
+      empty.appendChild(discover);
+    }
+    list.appendChild(empty);
+    return;
+  }
+  matches.forEach(contact => {
+    const row = document.createElement('div'); row.className = 'tools-contact';
+    const avatar = document.createElement('div'); avatar.className = 'tools-contact-avatar';
+    avatar.style.background = avc(contact.username); avatar.textContent = avl(contact.name);
+    const info = document.createElement('div'); info.className = 'tools-contact-info';
+    const name = document.createElement('div'); name.className = 'tools-contact-name'; name.textContent = contact.name;
+    const username = document.createElement('div'); username.className = 'tools-contact-user'; username.textContent = `@${contact.username} · online`;
+    info.append(name, username);
+    const action = document.createElement('button'); action.className = 'tools-share-btn';
+    action.textContent = S.callState ? 'Call active' : 'Share screen'; action.disabled = Boolean(S.callState);
+    action.onclick = () => startToolScreenShare(contact.username, action);
+    row.append(avatar, info, action); list.appendChild(row);
+  });
+}
+
+async function startToolScreenShare(username, button) {
+  const contact = S.contacts.find(item => item.username === username);
+  if (!contact || contact.status !== 'online') { toast('That contact is no longer online.', 'warn'); renderTools(); return; }
+  if (S.callState) { toast('End your current call before starting a separate screen-share session.', 'warn'); return; }
+  S.activeChat = username;
+  button.disabled = true; button.textContent = 'Choose display…';
+  await startScreenShare();
+  if (!S.screenSharing) { button.disabled = false; button.textContent = 'Share screen'; }
 }
 
 function renderList(filter = '') {
@@ -1108,6 +1804,10 @@ function renderList(filter = '') {
 }
 
 function filterList() { renderList(document.getElementById('sb-search').value); }
+function closeChatView() {
+  document.getElementById('app').classList.remove('chat-open');
+}
+
 function toggleEncFilter() {
   S.encFilter = !S.encFilter;
   document.getElementById('enc-filter').classList.toggle('active', S.encFilter);
@@ -1117,6 +1817,12 @@ function toggleEncFilter() {
 // ── CHAT ──
 async function openChat(username) {
   S.activeChat = username;
+  document.getElementById('tools-view').style.display = 'none';
+  document.getElementById('rnav-tools')?.classList.remove('on');
+  document.getElementById('rnav-online')?.classList.remove('on');
+  document.getElementById('rnav-chats')?.classList.add('on');
+  document.getElementById('sb-title').textContent = 'Messages';
+  document.getElementById('app').classList.add('chat-open');
   delete S.unread[username];
   const c = S.contacts.find(x => x.username === username) || S.onlineUsers.find(x => x.username === username);
   if (!c) return;
@@ -1186,7 +1892,9 @@ function renderMsgs() {
 
     let content = '';
     if (msg.type === 'file') {
-      const action = msg._downloadReady && msg._downloadUrl
+      const action = msg._transferFailed
+        ? '<div class="fi-act" style="color:var(--red)">Transfer failed</div>'
+        : msg._downloadReady && msg._downloadUrl
         ? `<a class="fi-act" href="${escAttr(msg._downloadUrl)}" download="${escAttr(msg.fileName || 'download')}">⬇ Download</a>`
         : `<div class="fi-act">${msg._transferProgress || 0}% transferring</div>`;
       content = `<div class="filemsg"><div class="fi-icon">${fileIcon(msg.fileName)}</div><div style="min-width:0"><div class="fi-name">${esc(msg.fileName)}</div><div class="fi-size">${msg.fileSize||''}</div><div class="fi-bar"><div class="fi-prog" style="width:${msg._transferProgress || (msg._downloadReady ? 100 : 8)}%"></div></div>${action}</div></div>`;
@@ -1306,6 +2014,7 @@ async function sendMsg() {
   const key = ck(S.me.username, S.activeChat);
   if (!S.messages[key]) S.messages[key] = [];
   S.messages[key].push(msg);
+  LocalHistory.save(S.me.username, [msg]).catch(err => console.warn('[LOCAL HISTORY]', err));
   if (msg.selfDestruct) schedSelfDestruct(msg, key);
 
   S.socket.emit('msg:send', {
@@ -1336,6 +2045,7 @@ function schedSelfDestruct(msg, key) {
   }, 1000);
   setTimeout(() => {
     msg._deleted = true; msg._sdExpired = true;
+    if (S.me) LocalHistory.remove(S.me.username, msg.id).catch(err => console.warn('[LOCAL HISTORY]', err));
     renderMsgs();
   }, remaining);
 }
@@ -1356,8 +2066,8 @@ function scrollMsgs() { const a = document.getElementById('msgs'); if (a) a.scro
 function getAdaptiveChunkSize() {
   const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const type = connection?.effectiveType || '';
-  if (type === 'slow-2g' || type === '2g') return 48 * 1024;
-  if (type === '3g') return 96 * 1024;
+  if (type === 'slow-2g' || type === '2g') return 64 * 1024;
+  if (type === '3g') return 192 * 1024;
   return S.transferTuning.baseChunkSize;
 }
 
@@ -1371,11 +2081,13 @@ function findMsgById(msgId) {
 
 function ensureTransfer(msgId, meta) {
   if (!S.transfers[msgId]) {
+    const totalChunks = Number(meta.totalChunks);
+    if (!Number.isSafeInteger(totalChunks) || totalChunks < 1 || totalChunks > 100000) return null;
     S.transfers[msgId] = {
-      parts: new Array(meta.totalChunks),
+      parts: new Array(totalChunks),
       received: 0,
       loadedBytes: 0,
-      totalChunks: meta.totalChunks,
+      totalChunks,
       fileName: meta.fileName,
       fileMime: meta.fileMime || 'application/octet-stream',
       fileSizeBytes: meta.fileSizeBytes || 0,
@@ -1387,7 +2099,7 @@ function ensureTransfer(msgId, meta) {
 
 function receiveFileChunk({ from, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }) {
   const transfer = ensureTransfer(msgId, { from, totalChunks, fileName, fileMime, fileSizeBytes });
-  if (transfer.parts[chunkIndex]) return;
+  if (!transfer || !Number.isSafeInteger(chunkIndex) || chunkIndex < 0 || chunkIndex >= transfer.totalChunks || transfer.parts[chunkIndex] !== undefined) return;
 
   const bytes = typeof chunk === 'string'
     ? Uint8Array.from(atob(chunk), c => c.charCodeAt(0))
@@ -1401,7 +2113,12 @@ function receiveFileChunk({ from, chunk, chunkIndex, totalChunks, msgId, fileNam
   if (msg) {
     msg._transferProgress = Math.round((transfer.received / transfer.totalChunks) * 100);
     msg.fileSize = msg.fileSize || fmtSize(fileSizeBytes || transfer.loadedBytes);
-    renderMsgs();
+    // Avoid rebuilding the whole message list for every small chunk.
+    const now = performance.now();
+    if (transfer.received === transfer.totalChunks || now - (transfer.lastRenderAt || 0) > 120) {
+      transfer.lastRenderAt = now;
+      if (S.activeChat === msg.from || S.activeChat === msg.to) renderMsgs();
+    }
   }
 
   if (transfer.received === transfer.totalChunks) {
@@ -1443,12 +2160,14 @@ function triggerFile() { document.getElementById('file-in').click(); }
 
 async function handleFiles(e) {
   const files = Array.from(e.target.files);
-  if (!files.length || !S.activeChat) return;
+  if (!files.length) return;
+  if (!S.activeChat) { toast('Open a chat before choosing files', 'err'); e.target.value = ''; return; }
+  if (!S.socket?.connected || !S.serverReady) { toast('Server disconnected. Reconnect and try again.', 'err'); e.target.value = ''; return; }
 
   for (const file of files) {
     const msgId = crypto.randomUUID();
     const chunkSize = getAdaptiveChunkSize();
-    const total = Math.ceil(file.size / chunkSize);
+    const total = Math.max(1, Math.ceil(file.size / chunkSize));
     const localUrl = URL.createObjectURL(file);
     const msg = {
       id: msgId,
@@ -1470,43 +2189,68 @@ async function handleFiles(e) {
     S.messages[key].push(msg);
     renderMsgs();
 
-    S.socket.emit('msg:send', {
-      to: S.activeChat,
-      type: 'file',
-      fileName: file.name,
-      fileSize: fmtSize(file.size),
-      fileSizeBytes: file.size,
-      fileMime: file.type || 'application/octet-stream',
-      totalChunks: total,
-      msgId
-    });
-
-    const buffer = await file.arrayBuffer();
-    for (let i = 0; i < total; i++) {
-      const chunk = buffer.slice(i * chunkSize, (i + 1) * chunkSize);
-      S.socket.emit('file:chunk', {
-        to: S.activeChat,
-        chunk,
-        chunkIndex: i,
-        totalChunks: total,
-        msgId,
+    try {
+      const metaAck = await S.socket.timeout(10000).emitWithAck('msg:send', {
+        to: msg.to,
+        type: 'file',
         fileName: file.name,
+        fileSize: fmtSize(file.size),
+        fileSizeBytes: file.size,
         fileMime: file.type || 'application/octet-stream',
-        fileSizeBytes: file.size
+        totalChunks: total,
+        msgId
       });
-      msg._transferProgress = Math.round(((i + 1) / total) * 100);
-      if ((i + 1) % S.transferTuning.burstChunks === 0) await yieldToUi();
+      if (!metaAck?.ok || !metaAck.delivered) throw new Error(metaAck?.error || 'Recipient is offline');
+      let nextChunk = 0;
+      let completedChunks = 0;
+      const workers = Array.from({ length: Math.min(total, S.transferTuning.maxInFlight) }, async () => {
+        while (true) {
+          const i = nextChunk++;
+          if (i >= total) return;
+          const chunk = await file.slice(i * chunkSize, (i + 1) * chunkSize).arrayBuffer();
+          const result = await S.socket.timeout(30000).emitWithAck('file:chunk', {
+            to: msg.to, chunk, chunkIndex: i, totalChunks: total, msgId,
+            fileName: file.name, fileMime: file.type || 'application/octet-stream', fileSizeBytes: file.size
+          });
+          if (!result?.ok) throw new Error(result?.error || 'Chunk relay failed');
+          completedChunks++;
+          msg._transferProgress = Math.round((completedChunks / total) * 100);
+          renderMsgs();
+          if (completedChunks % S.transferTuning.burstChunks === 0) await yieldToUi();
+        }
+      });
+      await Promise.all(workers);
+      toast(`File sent: ${file.name}`, 'ok');
+    } catch (err) {
+      msg._transferFailed = true;
+      S.socket?.emit('file:abort', { to: msg.to, msgId, reason: err.message });
       renderMsgs();
+      toast(`File transfer failed: ${err.message || 'connection lost'}`, 'err');
+      break;
     }
-    toast(`📎 ${file.name} sent (${total} chunks)`, 'ok');
   }
   e.target.value = '';
 }
 
 // ── VOICE MESSAGES ──
 let _voiceBlob = null;
+function assertSecureMediaContext() {
+  const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!window.isSecureContext && !localHost) throw new Error('Calls and microphone access require HTTPS on phones. Set TLS_KEY_PATH and TLS_CERT_PATH before sharing this app over your network.');
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser does not provide microphone access. Open the app in a supported browser over HTTPS.');
+}
+
+function mediaErrorMessage(error) {
+  if (error?.message?.includes('HTTPS') || error?.message?.includes('supported browser')) return error.message;
+  if (error?.name === 'NotAllowedError' || error?.name === 'PermissionDeniedError') return 'Microphone/camera permission is blocked. Allow it in browser site settings, then retry.';
+  if (error?.name === 'NotFoundError' || error?.name === 'DevicesNotFoundError') return 'No microphone or camera was found on this device.';
+  if (error?.name === 'NotReadableError' || error?.name === 'TrackStartError') return 'The microphone or camera is busy in another app.';
+  return `Media could not start: ${error?.message || 'check browser permissions'}`;
+}
+
 async function startVoice() {
   try {
+    assertSecureMediaContext();
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     S.mediaRecorder = new MediaRecorder(stream);
     S.voiceChunks = [];
@@ -1529,7 +2273,7 @@ async function startVoice() {
       const m = Math.floor(S.voiceSecs/60), s = S.voiceSecs%60;
       document.getElementById('rec-time').textContent = `${m}:${String(s).padStart(2,'0')}`;
     }, 1000);
-  } catch(e) { toast('⚠️ Microphone access denied', 'err'); }
+  } catch(e) { toast(mediaErrorMessage(e), 'err'); }
 }
 
 async function stopVoice() {
@@ -1643,6 +2387,7 @@ async function initiateCall(type) {
   if (c.status !== 'online') { toast(`${c.name} is offline`, 'err'); return; }
 
   try {
+    assertSecureMediaContext();
     const constraints = type === 'video'
       ? { video: { width: {ideal:1920,max:3840}, height: {ideal:1080,max:2160}, frameRate: {ideal:60,max:60}, facingMode: 'user' }, audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true, sampleRate:48000 } }
       : { audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true, sampleRate:48000 } };
@@ -1668,9 +2413,170 @@ async function initiateCall(type) {
     toast(`📞 Calling ${c.name}...`, 'ok');
   } catch(err) {
     console.error('[CALL]', err);
-    toast('⚠️ Camera/mic access denied', 'err');
+    toast(mediaErrorMessage(err), 'err');
     closeCall();
   }
+}
+
+async function controlAgentRequest(route, body, timeoutMs = 3500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(`http://127.0.0.1:3011${route}`, {
+      method: route === '/health' ? 'GET' : 'POST',
+      headers: route === '/health' ? {} : { 'Content-Type': 'application/json' },
+      body: route === '/health' ? undefined : JSON.stringify(body || {}),
+      cache: 'no-store', signal: controller.signal
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `Helper returned ${response.status}`);
+    return result;
+  } finally { clearTimeout(timer); }
+}
+
+function toggleControlPanel() {
+  if (!S.controlRole && S.callState?.isScreenShare && !S.callState.group) {
+    if (S.screenSharing) {
+      S.controlRole = 'owner'; S.controlCallId = S.callState.callId;
+      document.getElementById('control-owner').style.display = 'block';
+      document.getElementById('control-viewer').style.display = 'none';
+    } else showViewerControlPanel(S.callState.callId);
+  }
+  if (!S.controlRole) { toast('Remote control is available during a one-to-one screen share.', 'warn'); return; }
+  document.getElementById('control-panel').classList.toggle('on');
+}
+
+async function renewControlCode() {
+  if (!S.controlCallId || S.controlRole !== 'owner') return;
+  if (!S.controlAgentReady) {
+    try {
+      const helper = await controlAgentRequest('/health');
+      if (!helper.ready) throw new Error('Windows input bridge is still starting');
+      S.controlDeviceInfo = [helper.computerName, ...(helper.addresses || [])].filter(Boolean).join(' · ');
+      S.controlAgentReady = true;
+    }
+    catch { toast(`Start the helper and allow ${location.origin} in NEXTALK_ORIGINS.`, 'warn'); return; }
+  }
+  S.socket.emit('control:close', { callId: S.controlCallId });
+  S.controlActive = false;
+  document.getElementById('control-owner-state').textContent = 'Creating a fresh one-time code…';
+  S.socket.emit('control:open', { callId: S.controlCallId });
+}
+
+function requestRemoteControl() {
+  if (!S.controlCallId || S.controlRole !== 'viewer') return;
+  const input = document.getElementById('control-code-input');
+  const code = input.value.replace(/\D/g, '').slice(0, 8);
+  if (code.length !== 8) { document.getElementById('control-viewer-state').textContent = 'Enter all eight digits from the screen owner.'; return; }
+  input.value = code;
+  S.socket.emit('control:request', { callId: S.controlCallId, code });
+}
+
+function decideRemoteControl(allow) {
+  document.getElementById('control-approval').classList.remove('on');
+  if (S.controlCallId) S.socket.emit('control:decision', { callId: S.controlCallId, allow: Boolean(allow) });
+}
+
+function resetRemoteControl() {
+  const token = S.controlAgentToken;
+  S.controlAgentToken = null; S.controlActive = false; S.controlCode = null; S.controlRole = null;
+  S.controlAgentReady = false; S.controlCallId = null;
+  document.getElementById('control-panel').classList.remove('on');
+  document.getElementById('control-approval').classList.remove('on');
+  document.getElementById('screen-vid').classList.remove('remote-control');
+  document.getElementById('control-code').textContent = '••••••••';
+  document.getElementById('control-code-input').value = '';
+  if (token) controlAgentRequest('/disarm', { token }).catch(() => {});
+}
+
+function stopRemoteControl(notify = true) {
+  const callId = S.controlCallId;
+  if (notify && callId) S.socket?.emit('control:close', { callId });
+  resetRemoteControl();
+}
+
+function showViewerControlPanel(callId) {
+  S.controlRole = 'viewer'; S.controlCallId = callId;
+  document.getElementById('control-viewer').style.display = 'block';
+  document.getElementById('control-owner').style.display = 'none';
+  document.getElementById('control-panel').classList.add('on');
+}
+
+function controlPointerPoint(event, video) {
+  const rect = video.getBoundingClientRect();
+  const width = video.videoWidth, height = video.videoHeight;
+  if (!width || !height || !rect.width || !rect.height) return null;
+  const scale = Math.min(rect.width / width, rect.height / height);
+  const shownWidth = width * scale, shownHeight = height * scale;
+  const left = rect.left + (rect.width - shownWidth) / 2;
+  const top = rect.top + (rect.height - shownHeight) / 2;
+  const x = (event.clientX - left) / shownWidth;
+  const y = (event.clientY - top) / shownHeight;
+  return x < 0 || x > 1 || y < 0 || y > 1 ? null : { type: 'move', x, y };
+}
+
+let _controlMoveFrame = 0, _controlMove = null;
+function sendRemoteControlInput(input) {
+  if (S.controlActive && S.controlRole === 'viewer' && S.controlCallId) {
+    S.socket.emit('control:input', { callId: S.controlCallId, input });
+  }
+}
+
+function virtualKeyFor(code) {
+  if (/^Key[A-Z]$/.test(code)) return code.charCodeAt(3);
+  if (/^Digit[0-9]$/.test(code)) return code.charCodeAt(5);
+  if (/^Numpad[0-9]$/.test(code)) return code.charCodeAt(6);
+  const keys = { Enter:13, Escape:27, Backspace:8, Tab:9, Space:32, Delete:46, Insert:45, Home:36, End:35, PageUp:33, PageDown:34, ArrowLeft:37, ArrowUp:38, ArrowRight:39, ArrowDown:40, ShiftLeft:16, ShiftRight:16, ControlLeft:17, ControlRight:17, AltLeft:18, AltRight:18, MetaLeft:91, MetaRight:92, CapsLock:20, ContextMenu:93, Minus:189, Equal:187, BracketLeft:219, BracketRight:221, Backslash:220, Semicolon:186, Quote:222, Backquote:192, Comma:188, Period:190, Slash:191, NumpadAdd:107, NumpadSubtract:109, NumpadMultiply:106, NumpadDivide:111, NumpadEnter:13 };
+  if (keys[code]) return keys[code];
+  const fn = /^F([1-9]|1[0-2])$/.exec(code);
+  return fn ? 111 + Number(fn[1]) : null;
+}
+
+function installRemoteControlInput() {
+  const video = document.getElementById('screen-vid');
+  video.addEventListener('pointermove', event => {
+    if (!S.controlActive) return;
+    _controlMove = controlPointerPoint(event, video);
+    if (_controlMove && !_controlMoveFrame) _controlMoveFrame = requestAnimationFrame(() => {
+      _controlMoveFrame = 0;
+      if (_controlMove) sendRemoteControlInput(_controlMove);
+      _controlMove = null;
+    });
+  });
+  video.addEventListener('pointerdown', event => {
+    if (!S.controlActive) return;
+    event.preventDefault(); video.focus();
+    try { video.setPointerCapture(event.pointerId); } catch {}
+    const point = controlPointerPoint(event, video);
+    if (point) sendRemoteControlInput(point);
+    const button = event.button === 2 ? 'right' : event.button === 1 ? 'middle' : 'left';
+    sendRemoteControlInput({ type: 'button', button, action: 'down' });
+  });
+  video.addEventListener('pointerup', event => {
+    if (!S.controlActive) return;
+    event.preventDefault();
+    const button = event.button === 2 ? 'right' : event.button === 1 ? 'middle' : 'left';
+    sendRemoteControlInput({ type: 'button', button, action: 'up' });
+  });
+  video.addEventListener('contextmenu', event => { if (S.controlActive) event.preventDefault(); });
+  video.addEventListener('wheel', event => {
+    if (!S.controlActive) return;
+    event.preventDefault(); sendRemoteControlInput({ type: 'wheel', deltaY: Math.max(-1200, Math.min(1200, event.deltaY)) });
+  }, { passive: false });
+  document.addEventListener('keydown', event => {
+    if (!S.controlActive || document.activeElement !== video) return;
+    const vk = virtualKeyFor(event.code);
+    if (vk === null || event.code === 'F12') return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    sendRemoteControlInput({ type: 'key', vk, action: 'down' });
+  }, true);
+  document.addEventListener('keyup', event => {
+    if (!S.controlActive || document.activeElement !== video) return;
+    const vk = virtualKeyFor(event.code);
+    if (vk === null || event.code === 'F12') return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    sendRemoteControlInput({ type: 'key', vk, action: 'up' });
+  }, true);
 }
 
 async function startScreenShare() {
@@ -1680,6 +2586,7 @@ async function startScreenShare() {
   }
 
   try {
+    assertSecureMediaContext();
     S.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30} }, audio: true });
     const screenTrack = S.screenStream.getVideoTracks()[0];
     const localPreview = document.getElementById('local-vid');
@@ -1692,9 +2599,12 @@ async function startScreenShare() {
       if (sender) await sender.replaceTrack(screenTrack);
       else { S.pc.addTrack(screenTrack, S.screenStream); needsOffer = true; }
       S.screenSharing = true;
+      S.callState.isScreenShare = true;
       document.getElementById('vc-screen').classList.add('act');
       localPreview.srcObject = S.screenStream;
       document.getElementById('vc-status').textContent = 'Sharing your screen';
+      S.socket.emit('screen:state', { callId: S.callState.callId, active: true });
+      beginOwnerControl();
       if (needsOffer && remoteUser) await sendCallOffer(remoteUser, 'video', { isScreenShare: true });
       toast('🖥️ Screen sharing started', 'ok');
     } else {
@@ -1706,18 +2616,49 @@ async function startScreenShare() {
       S.pc = buildPC(S.activeChat);
       S.screenStream.getTracks().forEach(t => S.pc.addTrack(t, S.screenStream));
       const callId = crypto.randomUUID();
-      S.callState = { callId, to: S.activeChat, type:'screen', answered:false };
+      S.callState = { callId, to: S.activeChat, type:'screen', isScreenShare:true, answered:false };
       await sendCallOffer(S.activeChat, 'video', { isScreenShare: true });
       openCallUI(S.activeChat, c?.name||S.activeChat, 'screen');
+      S.screenSharing = true;
+      document.getElementById('vc-screen').classList.add('act');
+      S.socket.emit('screen:state', { callId, active: true });
+      beginOwnerControl();
     }
 
     screenTrack.onended = () => stopScreenShare();
-  } catch(e) { toast('Screen share cancelled', ''); }
+  } catch(e) { toast(mediaErrorMessage(e), 'err'); }
+}
+
+async function beginOwnerControl() {
+  if (!S.callState?.callId || S.callState.group) return;
+  const callId = S.callState.callId;
+  S.controlRole = 'owner'; S.controlCallId = callId;
+  document.getElementById('control-owner').style.display = 'block';
+  document.getElementById('control-viewer').style.display = 'none';
+  document.getElementById('control-panel').classList.add('on');
+  try {
+    const helper = await controlAgentRequest('/health');
+    if (!helper.ready) throw new Error('Windows input bridge is still starting');
+    if (S.controlCallId !== callId || !S.screenSharing) return;
+    S.controlDeviceInfo = [helper.computerName, ...(helper.addresses || [])].filter(Boolean).join(' · ');
+    S.controlAgentReady = true;
+    S.socket.emit('control:open', { callId });
+  } catch {
+    if (S.controlCallId !== callId || !S.screenSharing) return;
+    S.controlAgentReady = false;
+    document.getElementById('control-owner-state').textContent = `Screen is shared. Start “npm run remote-agent” here and allow ${location.origin} in NEXTALK_ORIGINS, then choose New code.`;
+    document.getElementById('control-code').textContent = 'HELPER';
+  }
 }
 
 async function stopScreenShare() {
   const wasSharing = S.screenSharing;
   S.screenSharing = false;
+  if (S.callState?.callId) {
+    S.callState.isScreenShare = false;
+    S.socket?.emit('screen:state', { callId: S.callState.callId, active: false });
+  }
+  stopRemoteControl();
   document.getElementById('vc-screen').classList.remove('act');
   if (S.screenStream) { S.screenStream.getTracks().forEach(t => t.stop()); S.screenStream = null; }
 
@@ -1752,6 +2693,7 @@ async function acceptCall() {
   const { callId, from, fromName, callType, offer } = S.callState;
 
   try {
+    assertSecureMediaContext();
     const constraints = (callType === 'video' || S.callState?.isScreenShare)
       ? { video: { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:60} }, audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } }
       : { audio: { echoCancellation:true, noiseSuppression:true } };
@@ -1768,7 +2710,7 @@ async function acceptCall() {
     S.callState = { ...S.callState, answered:true };
     openCallUI(from, fromName, callType);
     onConnected();
-  } catch(e) { console.error('[ACCEPT]', e); toast('⚠️ Cannot access media', 'err'); declineCall(); }
+  } catch(e) { console.error('[ACCEPT]', e); toast(mediaErrorMessage(e), 'err'); declineCall(); }
 }
 
 function declineCall() {
@@ -1788,7 +2730,13 @@ function buildPC(remoteUser) {
   pc.ontrack = e => {
     S.remoteStream = e.streams[0];
     const rv = document.getElementById('remote-vid');
-    rv.srcObject = S.remoteStream; rv.style.display = 'block';
+    if (S.callState?.isScreenShare) {
+      const screen = document.getElementById('screen-vid');
+      screen.srcObject = S.remoteStream; screen.style.display = 'block'; rv.style.display = 'none';
+      if (!S.screenSharing) showViewerControlPanel(S.callState.callId);
+    } else {
+      rv.srcObject = S.remoteStream; rv.style.display = 'block';
+    }
     document.getElementById('vc-ph').style.display = 'none';
     document.getElementById('vc-quality').style.display = 'block';
     document.getElementById('call-dur').style.display = 'block';
@@ -1819,6 +2767,14 @@ function openCallUI(username, name, type) {
   document.getElementById('call-dur').style.display = 'none';
   document.getElementById('vc-quality').style.display = 'none';
   document.getElementById('pip-btn').style.display = 'none';
+  document.getElementById('vc-screen').style.display = S.callState?.group ? 'none' : 'flex';
+  if (S.callState?.isScreenShare && S.remoteStream && !S.screenSharing) {
+    document.getElementById('screen-vid').srcObject = S.remoteStream;
+    document.getElementById('screen-vid').style.display = 'block';
+    showViewerControlPanel(S.callState.callId);
+  }
+  const groupGrid = document.getElementById('group-video-grid');
+  groupGrid.classList.remove('on'); groupGrid.replaceChildren();
 }
 
 function onConnected() {
@@ -1836,7 +2792,9 @@ function onConnected() {
 }
 
 function endCall() {
-  if (S.callState) {
+  if (S.roomId) {
+    S.socket?.emit('room:leave', { roomId: S.roomId });
+  } else if (S.callState) {
     const to = S.callState.to || S.callState.from;
     S.socket.emit('call:end', { to, callId: S.callState.callId });
   }
@@ -1844,6 +2802,7 @@ function endCall() {
 }
 
 function closeCall() {
+  stopRemoteControl();
   document.getElementById('vcall').classList.remove('on');
   document.getElementById('live-ring').classList.remove('show');
   clearInterval(S.callTimer); S.callTimer = null; S.callSecs = 0;
@@ -1853,13 +2812,21 @@ function closeCall() {
   if (S.localStream) { S.localStream.getTracks().forEach(t => t.stop()); S.localStream = null; }
   if (S.screenStream) { S.screenStream.getTracks().forEach(t => t.stop()); S.screenStream = null; }
   if (S.pc) { S.pc.close(); S.pc = null; }
+  Object.values(S.groupPeers).forEach(pc => pc.close());
+  S.groupPeers = {}; S.groupIceQueue = {}; S.roomId = null; S.roomInvited = []; S.roomHost = false;
+  S.pendingRoomInvite = null;
+  document.getElementById('group-incoming').classList.remove('on');
+  document.getElementById('group-video-grid').classList.remove('on');
+  document.getElementById('group-video-grid').replaceChildren();
   document.getElementById('local-vid').srcObject = null;
   document.getElementById('remote-vid').srcObject = null;
   document.getElementById('remote-vid').style.display = 'none';
   document.getElementById('screen-vid').style.display = 'none';
   document.getElementById('screen-vid').srcObject = null;
   document.getElementById('vc-screen').classList.remove('act');
+  document.getElementById('vc-screen').style.display = 'flex';
   S.callState = null; S.muted = false; S.camOff = false; S.spkOff = false; S.screenSharing = false; S.restoreVideoAfterShare = false;
+  renderTools();
   document.getElementById('vc-mute').textContent = '🎤'; document.getElementById('vc-mute').classList.remove('act');
   document.getElementById('vc-cam').textContent = '📹'; document.getElementById('vc-cam').classList.remove('act');
 }
@@ -1881,6 +2848,7 @@ function toggleCam() {
 function toggleSpk() {
   S.spkOff = !S.spkOff;
   document.getElementById('remote-vid').muted = S.spkOff;
+  document.querySelectorAll('#group-video-grid video').forEach(video => { video.muted = S.spkOff; });
   document.getElementById('vc-spk').textContent = S.spkOff ? '🔇' : '🔊';
   document.getElementById('vc-spk').classList.toggle('act', S.spkOff);
 }
@@ -1902,6 +2870,13 @@ function toggleReactBar() {
 
 function sendCallReaction(emoji) {
   if (!S.callState) return;
+  if (S.callState.group && S.roomId) {
+    Object.keys(S.groupPeers).forEach(to => S.socket.emit('call:reaction', { to, emoji, callId: S.roomId }));
+    floatReaction(emoji);
+    document.getElementById('vc-react-bar').classList.remove('show');
+    S.reactBarOpen = false;
+    return;
+  }
   const to = S.callState.to || S.callState.from;
   S.socket.emit('call:reaction', { to, emoji, callId: S.callState.callId });
   floatReaction(emoji);
@@ -2007,6 +2982,74 @@ function handleABRHint(quality) {
 }
 
 // ── GROUP CALL ──
+async function createGroupPeer(username, initiator) {
+  if (S.groupPeers[username]) return S.groupPeers[username];
+  const roomId = S.roomId;
+  if (!roomId || !S.localStream) throw new Error('Group call is not ready.');
+  const pc = new RTCPeerConnection(ICE);
+  S.groupPeers[username] = pc;
+  S.groupIceQueue[username] ||= [];
+  S.localStream.getTracks().forEach(track => pc.addTrack(track, S.localStream));
+  pc.onicecandidate = ({ candidate }) => {
+    if (candidate && S.roomId === roomId) S.socket.emit('room:ice', { roomId, to: username, candidate, callId: roomId });
+  };
+  pc.ontrack = event => {
+    let tile = document.querySelector(`#group-video-grid [data-peer="${CSS.escape(username)}"]`);
+    if (!tile) {
+      tile = document.createElement('div'); tile.className = 'group-tile'; tile.dataset.peer = username;
+      const video = document.createElement('video'); video.autoplay = true; video.playsInline = true; video.muted = S.spkOff;
+      const label = document.createElement('div'); label.className = 'group-name';
+      label.textContent = S.contacts.find(c => c.username === username)?.name || username;
+      tile.append(video, label); document.getElementById('group-video-grid').appendChild(tile);
+    }
+    const video = tile.querySelector('video');
+    video.srcObject = event.streams[0] || new MediaStream([event.track]);
+    if (S.callState?.type === 'audio') video.style.display = 'none';
+    document.getElementById('vc-ph').style.display = document.getElementById('group-video-grid').children.length ? 'none' : 'flex';
+    document.getElementById('vc-status').textContent = `${document.getElementById('group-video-grid').children.length} participant connection(s)`;
+    onConnected();
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'failed') toast(`Could not connect to ${username}. Check network or TURN settings.`, 'err');
+  };
+  if (initiator) {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    S.socket.emit('room:offer', { roomId, to: username, offer: pc.localDescription, callId: roomId });
+  }
+  return pc;
+}
+
+function dropGroupPeer(username) {
+  S.groupPeers[username]?.close();
+  delete S.groupPeers[username]; delete S.groupIceQueue[username];
+  document.querySelector(`#group-video-grid [data-peer="${CSS.escape(username)}"]`)?.remove();
+}
+
+async function joinGroupCall() {
+  const invite = S.pendingRoomInvite;
+  if (!invite) return;
+  try {
+    assertSecureMediaContext();
+    S.localStream = await navigator.mediaDevices.getUserMedia({
+      video: invite.callType !== 'audio',
+      audio: { echoCancellation: true, noiseSuppression: true }
+    });
+    document.getElementById('local-vid').srcObject = S.localStream;
+    S.roomId = invite.roomId; S.roomHost = false; S.roomInvited = invite.participants || [];
+    S.callState = { roomId: invite.roomId, callId: invite.roomId, group: true, type: invite.callType || 'video' };
+    document.getElementById('group-incoming').classList.remove('on');
+    S.socket.emit('room:join', { roomId: invite.roomId });
+  } catch (error) { toast(mediaErrorMessage(error), 'err'); }
+}
+
+function declineGroupCall() {
+  const invite = S.pendingRoomInvite;
+  if (invite) S.socket.emit('room:decline', { roomId: invite.roomId });
+  S.pendingRoomInvite = null;
+  document.getElementById('group-incoming').classList.remove('on');
+}
+
 function openGroupModal() {
   S.groupSel = [];
   renderGroupPick(); renderChips();
@@ -2037,13 +3080,18 @@ function renderChips() {
   }).join('');
 }
 
-function startGroupCall() {
-  if (!S.groupSel.length) { toast('Select at least 1 participant', 'err'); return; }
-  const callId = crypto.randomUUID();
-  S.socket.emit('room:create', { participants: S.groupSel, callType:'video', callId });
-  closeModal('group-modal');
-  toast(`📞 Group call started with ${S.groupSel.length} people`, 'ok');
-  setTimeout(() => { if (S.groupSel[0]) initiateCall('video'); }, 500);
+async function startGroupCall() {
+  if (!S.groupSel.length) { toast('Select at least one participant', 'err'); return; }
+  if (S.groupSel.length > 5) { toast('Group calls support up to 6 people including you', 'err'); return; }
+  try {
+    assertSecureMediaContext();
+    S.localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: { echoCancellation: true, noiseSuppression: true } });
+    document.getElementById('local-vid').srcObject = S.localStream;
+    S.roomInvited = [...S.groupSel]; S.roomHost = true;
+    S.callState = { group: true, type: 'video' };
+    closeModal('group-modal');
+    S.socket.emit('room:create', { participants: S.roomInvited, callType: 'video', callId: crypto.randomUUID() });
+  } catch (error) { toast(mediaErrorMessage(error), 'err'); }
 }
 
 // ── ADD CONTACT ──
@@ -2098,6 +3146,9 @@ document.addEventListener('keydown', e => {
 
 // ── INIT EMOJI TRAY ──
 document.addEventListener('DOMContentLoaded', () => {
+  installRemoteControlInput();
+  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!window.isSecureContext && !isLocal) document.getElementById('media-warning').style.display = 'block';
   const tray = document.getElementById('emoji-tray');
   '😀😂🤣❤️🔥💯👍🎉🙏😎🚀✅💪🤔😊👋🥳😍🤩💬🎯🔐⚡🌟👀😤🤝'.split('').forEach(e => {
     const s = document.createElement('span');
