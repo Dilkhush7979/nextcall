@@ -5,7 +5,8 @@
   "main": "server-v3.js",
   "scripts": {
     "start": "node server-v3.js",
-    "dev": "node server-v3.js"
+    "dev": "node server-v3.js",
+    "remote-agent": "node remote-agent.js"
   },
   "dependencies": {
     "node-forge": "^1.4.0",
