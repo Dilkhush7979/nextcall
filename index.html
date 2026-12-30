@@ -491,7 +491,38 @@ button,input,textarea{font:inherit}button{ -webkit-tap-highlight-color:transpare
 .tools-step strong{display:block;margin-top:2px;font-size:11px}.tools-step p{margin-top:4px;color:var(--t2);font-size:10px;line-height:1.55}
 .tools-note{display:flex;gap:9px;margin-top:15px;padding:11px;background:rgba(231,189,121,.055);border:1px solid rgba(231,189,121,.13);border-radius:11px;color:var(--amber)}.tools-note span{font-size:13px}.tools-note p{color:#b5a88e;font-size:9px;line-height:1.6}
 @media(max-width:960px){.tools-columns{grid-template-columns:minmax(0,1fr)}.tools-steps-card{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.tools-steps-card>.share-kicker,.tools-steps-card>h2,.tools-note{grid-column:1/-1}}
-@media(max-width:760px){.tools-view{position:absolute;inset:0;width:100%;height:100%;z-index:4}.tools-head{padding:calc(12px + env(safe-area-inset-top)) 14px 13px;gap:10px}.tools-back{display:grid;place-items:center;flex:0 0 38px}.tools-heading h1{font-size:19px}.tools-heading p{font-size:9px}.tools-secure{padding:6px 8px;font-size:8px}.tools-content{padding:17px 12px calc(25px + env(safe-area-inset-bottom))}.share-intro{gap:12px;padding:16px;margin-bottom:13px;border-radius:16px}.share-intro-icon{width:45px;height:45px;flex-basis:45px;border-radius:14px;font-size:20px}.share-intro h2{font-size:15px}.share-intro p{font-size:10px}.tools-columns{gap:12px}.tools-card{padding:15px;border-radius:15px}.tools-steps-card{display:block}.tools-contact{padding:9px}.tools-share-btn{padding:8px}.tools-note{margin-top:12px}}\n+@media(max-width:390px){.tools-secure{display:none}.tools-heading p{max-width:245px}.tools-contact{gap:8px}.tools-contact-avatar{width:36px;height:36px;flex-basis:36px}.tools-share-btn{padding:7px 8px;font-size:9px}}\n+</style>
+@media(max-width:760px){.tools-view{position:absolute;inset:0;width:100%;height:100%;z-index:4}.tools-head{padding:calc(12px + env(safe-area-inset-top)) 14px 13px;gap:10px}.tools-back{display:grid;place-items:center;flex:0 0 38px}.tools-heading h1{font-size:19px}.tools-heading p{font-size:9px}.tools-secure{padding:6px 8px;font-size:8px}.tools-content{padding:17px 12px calc(25px + env(safe-area-inset-bottom))}.share-intro{gap:12px;padding:16px;margin-bottom:13px;border-radius:16px}.share-intro-icon{width:45px;height:45px;flex-basis:45px;border-radius:14px;font-size:20px}.share-intro h2{font-size:15px}.share-intro p{font-size:10px}.tools-columns{gap:12px}.tools-card{padding:15px;border-radius:15px}.tools-steps-card{display:block}.tools-contact{padding:9px}.tools-share-btn{padding:8px}.tools-note{margin-top:12px}}\n@media(max-width:390px){.tools-secure{display:none}.tools-heading p{max-width:245px}.tools-contact{gap:8px}.tools-contact-avatar{width:36px;height:36px;flex-basis:36px}.tools-share-btn{padding:7px 8px;font-size:9px}}\n</style>
+<style id="responsive-layout-fixes">
+@media(max-width:860px){
+ html,body,#app,.layout{height:100%;height:100dvh;min-height:0}
+ .layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0;gap:0}
+ .rail{display:none}
+ .sb{grid-column:1;grid-row:1;min-width:0;margin:0;border:0;border-radius:0;background:var(--bg0)}
+ .main{grid-column:1;grid-row:1;display:none;min-width:0;border:0;border-radius:0;background:var(--bg0)}
+ #app.chat-open .main{display:flex}#app.chat-open .sb{display:none}
+ .chat-hd{min-width:0;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+ .ch-btn[title="Screen Share"],.ch-btn[title="Group"]{display:none}
+ .ch-info{min-width:0;flex:1}.ch-info .ch-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-acts{flex:0 0 auto;gap:2px}
+ .tools-view{position:absolute;inset:0;width:100%;height:100%;z-index:4}
+ .tools-head{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;gap:11px}
+ .tools-back{display:grid;place-items:center;flex:0 0 38px}
+ .tools-content{padding:20px 15px calc(28px + env(safe-area-inset-bottom))}
+ .tools-columns{grid-template-columns:minmax(0,1fr)}
+ .vc-ctrls{gap:clamp(4px,1.5vw,8px);padding:10px 8px max(12px,env(safe-area-inset-bottom))}
+ .vc-btn{width:clamp(36px,11vw,44px);height:clamp(36px,11vw,44px);flex:0 1 clamp(36px,11vw,44px)}
+ .voice-fx-label{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);padding:4px 7px;border-radius:10px;background:rgba(15,18,23,.78);backdrop-filter:blur(8px)}
+ .voice-fx-label span{display:none}.voice-fx-label select{max-width:108px;height:30px;padding:0 4px;font-size:10px}
+ .vc-ctrls [title="Stats"]{display:none}
+ #local-vid{width:min(30vw,130px);right:10px;bottom:84px}
+ .group-video-grid{padding-bottom:96px}
+}
+@media(max-width:420px){
+ .chat-hd{gap:6px;padding-left:8px;padding-right:8px}
+ .ch-btn{width:32px;height:34px}.e2e-pill{display:none}
+ .msgs{padding:12px 9px}.inp-wrap{padding-left:7px;padding-right:7px}
+ .control-panel{left:8px;bottom:118px;width:calc(100vw - 16px);max-height:55dvh;overflow:auto}
+}
+</style>
 </head>
 <body>
 <div class="netbar" id="netbar"></div>
@@ -1410,7 +1441,7 @@ async function initSocket() {
 
   S.socket.on('call:reaction', ({ from, emoji }) => floatReaction(emoji));
   S.socket.on('call:quality', ({ quality }) => handleABRHint(quality));
-  S.socket.on('screen:state', ({ callId, active }) => {
+  S.socket.on('screen:state', ({ callId, active, hasVideo }) => {
     if (!S.callState || S.callState.callId !== callId) return;
     S.callState.isScreenShare = Boolean(active);
     const screen = document.getElementById('screen-vid');
@@ -1424,7 +1455,8 @@ async function initSocket() {
       document.getElementById('control-panel').classList.add('on');
     } else if (!active) {
       screen.style.display = 'none'; screen.srcObject = null; screen.classList.remove('remote-control');
-      remote.srcObject = S.remoteStream; remote.style.display = 'block';
+      remote.srcObject = S.remoteStream; remote.style.display = hasVideo === false ? 'none' : 'block';
+      document.getElementById('vc-ph').style.display = hasVideo === false ? 'flex' : 'none';
       stopRemoteControl(false);
     }
   });
@@ -2373,30 +2405,45 @@ async function prepareVoiceTrack(stream) {
     await ctx.resume();
     const source = ctx.createMediaStreamSource(new MediaStream([inputTrack]));
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -22;
-    compressor.knee.value = 18;
-    compressor.ratio.value = 3;
+    compressor.threshold.value = -20;
+    compressor.knee.value = 16;
+    compressor.ratio.value = 2.5;
     compressor.attack.value = 0.004;
     compressor.release.value = 0.18;
     const output = ctx.createMediaStreamDestination();
     let last = source;
     const nodes = [compressor];
+    const pitchRatio = S.voiceFx === 'deep' ? 0.82 : S.voiceFx === 'bright' ? 1.2 : S.voiceFx === 'robot' ? 1.04 : 1;
+    if (ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined' && S.voiceFx !== 'robot') {
+      try {
+        const moduleText = `class NexPitch extends AudioWorkletProcessor {
+          constructor(options){super();this.ratio=options.processorOptions.ratio||1;this.buffer=new Float32Array(8192);this.write=0;this.phase=0;this.grain=2048;this.base=3000;this.delta=Math.abs(this.ratio-1)*this.grain;this.dir=this.ratio<1?1:-1}
+          read(delay){let p=this.write-delay;if(p<0)p+=this.buffer.length;const i=p|0,j=(i+1)%this.buffer.length,f=p-i;return this.buffer[i]*(1-f)+this.buffer[j]*f}
+          process(inputs,outputs){const input=inputs[0],out=outputs[0];if(!input||!input.length)return true;const src=input[0];for(let i=0;i<out[0].length;i++){const sample=src?.[i]||0;this.buffer[this.write]=sample;const p2=(this.phase+.5)%1;const d1=this.base+this.dir*this.phase*this.delta;const d2=this.base+this.dir*p2*this.delta;const a=Math.cos(Math.PI*this.phase),b=Math.sin(Math.PI*this.phase);const value=a*a*this.read(d1)+b*b*this.read(d2);for(const channel of out)channel[i]=value;this.write=(this.write+1)%this.buffer.length;this.phase+=1/this.grain;if(this.phase>=1)this.phase-=1;}return true}
+        }registerProcessor('nextalk-pitch',NexPitch);`;
+        const moduleUrl = URL.createObjectURL(new Blob([moduleText], { type: 'text/javascript' }));
+        try { await ctx.audioWorklet.addModule(moduleUrl); }
+        finally { URL.revokeObjectURL(moduleUrl); }
+        const pitch = new AudioWorkletNode(ctx, 'nextalk-pitch', { processorOptions: { ratio: pitchRatio }, numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+        last.connect(pitch); last = pitch; nodes.push(pitch);
+      } catch (error) { console.debug('[VOICE:PITCH]', error); }
+    }
     if (S.voiceFx === 'deep' || S.voiceFx === 'bright') {
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'peaking';
-      filter.frequency.value = S.voiceFx === 'deep' ? 190 : 3100;
-      filter.Q.value = 0.8;
-      filter.gain.value = S.voiceFx === 'deep' ? 5 : 4;
-      last.connect(filter); last = filter; nodes.push(filter);
-      const tone = ctx.createBiquadFilter();
-      tone.type = S.voiceFx === 'deep' ? 'lowpass' : 'highpass';
-      tone.frequency.value = S.voiceFx === 'deep' ? 5200 : 180;
-      last.connect(tone); last = tone; nodes.push(tone);
+      const formant = ctx.createBiquadFilter();
+      formant.type = 'peaking';
+      formant.frequency.value = S.voiceFx === 'deep' ? 185 : 2850;
+      formant.Q.value = S.voiceFx === 'deep' ? 0.9 : 1.05;
+      formant.gain.value = S.voiceFx === 'deep' ? 3.5 : 3;
+      last.connect(formant); last = formant; nodes.push(formant);
+      const clarity = ctx.createBiquadFilter();
+      clarity.type = S.voiceFx === 'deep' ? 'lowpass' : 'highpass';
+      clarity.frequency.value = S.voiceFx === 'deep' ? 6500 : 150;
+      last.connect(clarity); last = clarity; nodes.push(clarity);
     } else if (S.voiceFx === 'robot') {
       const mod = ctx.createGain();
       mod.gain.value = 0;
       const osc = ctx.createOscillator();
-      osc.frequency.value = 42;
+      osc.frequency.value = 38;
       osc.connect(mod.gain); osc.start();
       last.connect(mod); last = mod; nodes.push(mod); S.voiceFxOsc = osc;
     }
@@ -2441,18 +2488,25 @@ async function addCallTracks(pc, stream) {
   const processedAudio = await prepareVoiceTrack(stream);
   stream.getTracks().forEach(track => {
     if (track.kind === 'audio') pc.addTrack(processedAudio || track, stream);
-    else pc.addTrack(track, stream);
+    else {
+      if ('contentHint' in track) track.contentHint = 'motion';
+      pc.addTrack(track, stream);
+    }
   });
   for (const sender of pc.getSenders()) {
-    if (sender.track?.kind !== 'audio' || !sender.getParameters || !sender.setParameters) continue;
+    if (!sender.getParameters || !sender.setParameters) continue;
     const params = sender.getParameters();
     params.encodings ||= [{}];
-    params.encodings[0].maxBitrate = 64000;
-    params.encodings[0].priority = 'high';
-    params.encodings[0].networkPriority = 'high';
-    params.encodings[0].dtx = true;
-    params.encodings[0].adaptivePtime = true;
-    try { await sender.setParameters(params); } catch (error) { console.debug('[AUDIO:PARAMS]', error); }
+    if (sender.track?.kind === 'audio') {
+      params.encodings[0].maxBitrate = 64000;
+      params.encodings[0].priority = 'high';
+      params.encodings[0].dtx = true;
+    } else if (sender.track?.kind === 'video') {
+      params.degradationPreference = 'balanced';
+      params.encodings[0].maxBitrate = 2500000;
+      params.encodings[0].priority = 'high';
+    } else continue;
+    try { await sender.setParameters(params); } catch (error) { console.debug('[MEDIA:PARAMS]', error); }
   }
 }
 
@@ -2472,7 +2526,7 @@ async function sendCallOffer(remoteUser, callType, extra = {}) {
 async function ensureCameraStream() {
   if (S.localStream?.getVideoTracks().length) return S.localStream;
   const camStream = await navigator.mediaDevices.getUserMedia({
-    video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 }, facingMode: 'user' },
+    video: cameraVideoConstraints(),
     audio: false
   });
   const videoTrack = camStream.getVideoTracks()[0];
@@ -2487,6 +2541,22 @@ async function ensureCameraStream() {
   return S.localStream;
 }
 
+function cameraVideoConstraints() {
+  return { width: { ideal: 1920, max: 1920 }, height: { ideal: 1080, max: 1080 }, frameRate: { ideal: 30, max: 60 }, facingMode: 'user' };
+}
+
+async function applyVideoSenderProfile(sender, detail = false) {
+  const track = sender?.track;
+  if (track && 'contentHint' in track) track.contentHint = detail ? 'detail' : 'motion';
+  if (!sender?.getParameters || !sender?.setParameters) return;
+  const params = sender.getParameters();
+  params.encodings ||= [{}];
+  params.degradationPreference = detail ? 'maintain-resolution' : 'balanced';
+  params.encodings[0].maxBitrate = detail ? 8000000 : 2500000;
+  params.encodings[0].priority = 'high';
+  try { await sender.setParameters(params); } catch (error) { console.debug('[VIDEO:PROFILE]', error); }
+}
+
 async function initiateCall(type) {
   if (!S.activeChat) return;
   const c = S.contacts.find(x => x.username === S.activeChat);
@@ -2496,7 +2566,7 @@ async function initiateCall(type) {
   try {
     assertSecureMediaContext();
     const constraints = type === 'video'
-      ? { video: { width: {ideal:1280,max:1920}, height: {ideal:720,max:1080}, frameRate: {ideal:30,max:60}, facingMode: 'user' }, audio: callAudioConstraints() }
+      ? { video: cameraVideoConstraints(), audio: callAudioConstraints() }
       : { audio: callAudioConstraints() };
 
     S.localStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -2716,8 +2786,8 @@ async function startScreenShare() {
       const remoteUser = getCallPeer();
       const sender = S.pc.getSenders().find(s => s.track?.kind === 'video');
       let needsOffer = false;
-      if (sender) await sender.replaceTrack(screenTrack);
-      else { S.pc.addTrack(screenTrack, S.screenStream); needsOffer = true; }
+      if (sender) { await sender.replaceTrack(screenTrack); await applyVideoSenderProfile(sender, true); }
+      else { const added = S.pc.addTrack(screenTrack, S.screenStream); await applyVideoSenderProfile(added, true); needsOffer = true; }
       S.screenSharing = true;
       S.callState.isScreenShare = true;
       document.getElementById('vc-screen').classList.add('act');
@@ -2735,7 +2805,8 @@ async function startScreenShare() {
       localPreview.srcObject = S.screenStream;
       S.pc = buildPC(S.activeChat);
       await addCallTracks(S.pc, S.localStream);
-      S.pc.addTrack(screenTrack, S.screenStream);
+      const screenSender = S.pc.addTrack(screenTrack, S.screenStream);
+      await applyVideoSenderProfile(screenSender, true);
       const callId = crypto.randomUUID();
       S.callState = { callId, to: S.activeChat, type:'screen', isScreenShare:true, answered:false };
       await sendCallOffer(S.activeChat, 'video', { isScreenShare: true });
@@ -2777,7 +2848,7 @@ async function stopScreenShare() {
   S.screenSharing = false;
   if (S.callState?.callId) {
     S.callState.isScreenShare = false;
-    S.socket?.emit('screen:state', { callId: S.callState.callId, active: false });
+    S.socket?.emit('screen:state', { callId: S.callState.callId, active: false, hasVideo: S.restoreVideoAfterShare });
   }
   stopRemoteControl();
   document.getElementById('vc-screen').classList.remove('act');
@@ -2795,7 +2866,7 @@ async function stopScreenShare() {
 
       const stream = await ensureCameraStream();
       const camTrack = stream?.getVideoTracks()[0];
-      if (sender && camTrack) await sender.replaceTrack(camTrack);
+      if (sender && camTrack) { await sender.replaceTrack(camTrack); await applyVideoSenderProfile(sender, false); }
       document.getElementById('local-vid').srcObject = stream || S.localStream;
       if (wasSharing) document.getElementById('vc-status').textContent = 'Connected';
     } catch (e) {
@@ -2816,7 +2887,7 @@ async function acceptCall() {
   try {
     assertSecureMediaContext();
     const constraints = (callType === 'video' || S.callState?.isScreenShare)
-      ? { video: { width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30,max:60} }, audio: callAudioConstraints() }
+      ? { video: cameraVideoConstraints(), audio: callAudioConstraints() }
       : { audio: callAudioConstraints() };
 
     S.localStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -3070,14 +3141,15 @@ function toggleRTCStats() {
 
 // ── ADAPTIVE BITRATE ──
 function startABRMonitor() {
-  let prevBytes = 0;
+  let prevBytes = 0, prevAt = 0;
   S.abrInt = setInterval(async () => {
     if (!S.pc) return;
     const stats = await S.pc.getStats();
     stats.forEach(r => {
-      if (r.type === 'inbound-rtp' && r.mediaType === 'video') {
-        const bps = (r.bytesReceived - prevBytes) * 8 * 2;
-        prevBytes = r.bytesReceived;
+      if (r.type === 'inbound-rtp' && (r.kind || r.mediaType) === 'video') {
+        const elapsed = prevAt && r.timestamp > prevAt ? (r.timestamp - prevAt) / 1000 : 3;
+        const bps = Math.max(0, (r.bytesReceived - prevBytes) * 8 / elapsed);
+        prevBytes = r.bytesReceived; prevAt = r.timestamp;
         // Adaptive quality hint
         if (bps > 0) {
           const quality = bps > 4000000 ? 'high' : bps > 1500000 ? 'medium' : 'low';
@@ -3100,6 +3172,8 @@ function handleABRHint(quality) {
   // Adjust max bitrate based on hint
   const rates = { high: 4000000, medium: 1500000, low: 500000 };
   params.encodings[0].maxBitrate = rates[quality] || 2000000;
+  params.degradationPreference = S.callState?.isScreenShare ? 'maintain-resolution' : 'balanced';
+  params.encodings[0].scaleResolutionDownBy = S.callState?.isScreenShare ? 1 : quality === 'low' ? 2 : quality === 'medium' ? 1.35 : 1;
   sender.setParameters(params).catch(()=>{});
 }
 
@@ -3207,7 +3281,7 @@ async function startGroupCall() {
   if (S.groupSel.length > 5) { toast('Group calls support up to 6 people including you', 'err'); return; }
   try {
     assertSecureMediaContext();
-    S.localStream = await navigator.mediaDevices.getUserMedia({ video: { width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30,max:60} }, audio: callAudioConstraints() });
+    S.localStream = await navigator.mediaDevices.getUserMedia({ video: cameraVideoConstraints(), audio: callAudioConstraints() });
     document.getElementById('local-vid').srcObject = S.localStream;
     S.roomInvited = [...S.groupSel]; S.roomHost = true;
     S.callState = { group: true, type: 'video' };
