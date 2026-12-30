@@ -580,7 +580,7 @@ io.on('connection', (socket) => {
     });
   });
 
-  socket.on('screen:state', ({ callId, active } = {}) => {
+  socket.on('screen:state', ({ callId, active, hasVideo } = {}) => {
     const s = sessions.get(socket.id);
     const call = callLog.get(callId);
     if (!s || !call || call.end || ![call.from, call.to].includes(s.username)) return;
@@ -588,7 +588,7 @@ io.on('connection', (socket) => {
     const peerName = call.from === s.username ? call.to : call.from;
     call.screenOwner = active ? s.username : (call.screenOwner === s.username ? null : call.screenOwner);
     const peer = users.get(peerName);
-    if (peer) io.to(peer.socketId).emit('screen:state', { callId, active: Boolean(active) });
+    if (peer) io.to(peer.socketId).emit('screen:state', { callId, active: Boolean(active), hasVideo: active ? true : Boolean(hasVideo) });
     if (!active) {
       const control = controlSessions.get(callId);
       if (control) {
