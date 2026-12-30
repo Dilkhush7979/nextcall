@@ -278,6 +278,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 .vc-btn.end{background:var(--red)}
 .vc-btn.end:hover{background:#DC2626;transform:scale(1.08)}
 .vc-btn.act{background:var(--cyan);color:#000}
+.voice-fx-label{display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.75);font-size:11px;white-space:nowrap}.voice-fx-label select{max-width:120px;height:34px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(24,29,37,.9);color:#fff;padding:0 7px;font-size:11px}.voice-fx-label select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 /* React bar in call */
 .vc-react-bar{position:absolute;bottom:88px;left:50%;transform:translateX(-50%);display:none;gap:8px;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:30px;padding:8px 14px}
 .vc-react-bar.show{display:flex}
@@ -384,6 +385,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
   .toast{right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
   .vc-ctrls{gap:8px;padding:12px 10px max(14px,env(safe-area-inset-bottom))}
   .vc-btn{width:44px;height:44px;font-size:18px;flex-shrink:1}
+  .voice-fx-label{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);padding:4px 7px;border-radius:10px;background:rgba(15,18,23,.72);backdrop-filter:blur(8px)}.voice-fx-label span{display:none}.voice-fx-label select{max-width:108px;height:30px;padding:0 4px;font-size:10px}
   .vc-ctrls [title="Stats"]{display:none}
   #local-vid{width:min(30vw,130px);right:10px;bottom:86px}
   .group-video-grid{padding:10px 8px 92px;gap:6px}
@@ -747,6 +749,7 @@ button,input,textarea{font:inherit}button{ -webkit-tap-highlight-color:transpare
     <button class="vc-btn n" id="vc-control" onclick="toggleControlPanel()" title="Remote control">⌖</button>
     <button class="vc-btn end" onclick="endCall()">📵</button>
     <button class="vc-btn n" id="vc-spk" onclick="toggleSpk()" title="Mute speaker" aria-label="Mute speaker"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg></button>
+    <label class="voice-fx-label" title="Change your outgoing voice"><span>Voice</span><select id="voice-fx" aria-label="Outgoing voice effect" onchange="setVoiceEffect(this.value)"><option value="natural">Natural</option><option value="deep">Male · deep</option><option value="bright">Female · bright</option><option value="robot">Robot</option></select></label>
     <button class="vc-btn n" onclick="toggleReactBar()" title="React">😊</button>
     <button class="vc-btn n" onclick="toggleRTCStats()" title="Stats">📊</button>
   </div>
@@ -1037,6 +1040,12 @@ const S = {
   abrInt: null,
   audioAnalyser: null,
   audioCtx: null,
+  voiceFx: 'natural',
+  voiceFxCtx: null,
+  voiceFxStream: null,
+  voiceFxSource: null,
+  voiceFxNodes: [],
+  voiceFxOsc: null,
   vizAnim: null,
   // Voice recording
   mediaRecorder: null,
@@ -2349,6 +2358,104 @@ function getCallPeer() {
   return S.callState?.to || S.callState?.from || null;
 }
 
+function callAudioConstraints() {
+  return { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 };
+}
+
+async function prepareVoiceTrack(stream) {
+  const inputTrack = stream?.getAudioTracks()[0];
+  if (!inputTrack || S.voiceFx === 'natural') return inputTrack;
+  if (S.voiceFxCtx && S.voiceFxStream) return S.voiceFxStream.getAudioTracks()[0] || inputTrack;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return inputTrack;
+    const ctx = new Ctx({ sampleRate: 48000 });
+    await ctx.resume();
+    const source = ctx.createMediaStreamSource(new MediaStream([inputTrack]));
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -22;
+    compressor.knee.value = 18;
+    compressor.ratio.value = 3;
+    compressor.attack.value = 0.004;
+    compressor.release.value = 0.18;
+    const output = ctx.createMediaStreamDestination();
+    let last = source;
+    const nodes = [compressor];
+    if (S.voiceFx === 'deep' || S.voiceFx === 'bright') {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'peaking';
+      filter.frequency.value = S.voiceFx === 'deep' ? 190 : 3100;
+      filter.Q.value = 0.8;
+      filter.gain.value = S.voiceFx === 'deep' ? 5 : 4;
+      last.connect(filter); last = filter; nodes.push(filter);
+      const tone = ctx.createBiquadFilter();
+      tone.type = S.voiceFx === 'deep' ? 'lowpass' : 'highpass';
+      tone.frequency.value = S.voiceFx === 'deep' ? 5200 : 180;
+      last.connect(tone); last = tone; nodes.push(tone);
+    } else if (S.voiceFx === 'robot') {
+      const mod = ctx.createGain();
+      mod.gain.value = 0;
+      const osc = ctx.createOscillator();
+      osc.frequency.value = 42;
+      osc.connect(mod.gain); osc.start();
+      last.connect(mod); last = mod; nodes.push(mod); S.voiceFxOsc = osc;
+    }
+    last.connect(compressor);
+    compressor.connect(output);
+    S.voiceFxCtx = ctx; S.voiceFxStream = output.stream; S.voiceFxSource = source; S.voiceFxNodes = nodes;
+    return output.stream.getAudioTracks()[0] || inputTrack;
+  } catch (error) {
+    console.warn('[VOICE:FX]', error);
+    toast('Voice effect unavailable; using natural microphone audio.', 'warn');
+    return inputTrack;
+  }
+}
+
+function disposeVoiceTrack() {
+  try { S.voiceFxOsc?.stop(); } catch {}
+  S.voiceFxOsc = null;
+  if (S.voiceFxStream) S.voiceFxStream.getTracks().forEach(track => track.stop());
+  if (S.voiceFxCtx && S.voiceFxCtx.state !== 'closed') S.voiceFxCtx.close().catch(() => {});
+  S.voiceFxCtx = null; S.voiceFxStream = null; S.voiceFxSource = null; S.voiceFxNodes = [];
+}
+
+async function setVoiceEffect(effect) {
+  if (!['natural', 'deep', 'bright', 'robot'].includes(effect)) return;
+  S.voiceFx = effect;
+  if (!S.localStream?.getAudioTracks().length || (!S.pc && !S.callState?.group)) return;
+  disposeVoiceTrack();
+  const processed = await prepareVoiceTrack(S.localStream);
+  if (S.pc) {
+    const sender = S.pc.getSenders().find(item => item.track?.kind === 'audio');
+    if (sender && processed) await sender.replaceTrack(processed);
+  }
+  if (S.callState?.group) {
+    await Promise.all(Object.values(S.groupPeers).map(async pc => {
+      const audio = pc.getSenders().find(item => item.track?.kind === 'audio');
+      if (audio && processed) await audio.replaceTrack(processed);
+    }));
+  }
+}
+
+async function addCallTracks(pc, stream) {
+  const processedAudio = await prepareVoiceTrack(stream);
+  stream.getTracks().forEach(track => {
+    if (track.kind === 'audio') pc.addTrack(processedAudio || track, stream);
+    else pc.addTrack(track, stream);
+  });
+  for (const sender of pc.getSenders()) {
+    if (sender.track?.kind !== 'audio' || !sender.getParameters || !sender.setParameters) continue;
+    const params = sender.getParameters();
+    params.encodings ||= [{}];
+    params.encodings[0].maxBitrate = 64000;
+    params.encodings[0].priority = 'high';
+    params.encodings[0].networkPriority = 'high';
+    params.encodings[0].dtx = true;
+    params.encodings[0].adaptivePtime = true;
+    try { await sender.setParameters(params); } catch (error) { console.debug('[AUDIO:PARAMS]', error); }
+  }
+}
+
 async function sendCallOffer(remoteUser, callType, extra = {}) {
   if (!S.pc) return;
   const offer = await S.pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
@@ -2389,14 +2496,14 @@ async function initiateCall(type) {
   try {
     assertSecureMediaContext();
     const constraints = type === 'video'
-      ? { video: { width: {ideal:1920,max:3840}, height: {ideal:1080,max:2160}, frameRate: {ideal:60,max:60}, facingMode: 'user' }, audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true, sampleRate:48000 } }
-      : { audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true, sampleRate:48000 } };
+      ? { video: { width: {ideal:1280,max:1920}, height: {ideal:720,max:1080}, frameRate: {ideal:30,max:60}, facingMode: 'user' }, audio: callAudioConstraints() }
+      : { audio: callAudioConstraints() };
 
     S.localStream = await navigator.mediaDevices.getUserMedia(constraints);
     document.getElementById('local-vid').srcObject = S.localStream;
 
     S.pc = buildPC(S.activeChat);
-    S.localStream.getTracks().forEach(t => S.pc.addTrack(t, S.localStream));
+    await addCallTracks(S.pc, S.localStream);
 
     // Audio visualizer
     if (type === 'audio') initAudioViz(S.localStream);
@@ -2516,6 +2623,7 @@ function controlPointerPoint(event, video) {
 }
 
 let _controlMoveFrame = 0, _controlMove = null;
+const _controlHeldKeys = new Set();
 function sendRemoteControlInput(input) {
   if (S.controlActive && S.controlRole === 'viewer' && S.controlCallId) {
     S.socket.emit('control:input', { callId: S.controlCallId, input });
@@ -2558,6 +2666,10 @@ function installRemoteControlInput() {
     const button = event.button === 2 ? 'right' : event.button === 1 ? 'middle' : 'left';
     sendRemoteControlInput({ type: 'button', button, action: 'up' });
   });
+  video.addEventListener('pointercancel', () => {
+    if (!S.controlActive) return;
+    for (const button of ['left','right','middle']) sendRemoteControlInput({ type: 'button', button, action: 'up' });
+  });
   video.addEventListener('contextmenu', event => { if (S.controlActive) event.preventDefault(); });
   video.addEventListener('wheel', event => {
     if (!S.controlActive) return;
@@ -2568,6 +2680,7 @@ function installRemoteControlInput() {
     const vk = virtualKeyFor(event.code);
     if (vk === null || event.code === 'F12') return;
     event.preventDefault(); event.stopImmediatePropagation();
+    _controlHeldKeys.add(vk);
     sendRemoteControlInput({ type: 'key', vk, action: 'down' });
   }, true);
   document.addEventListener('keyup', event => {
@@ -2575,8 +2688,15 @@ function installRemoteControlInput() {
     const vk = virtualKeyFor(event.code);
     if (vk === null || event.code === 'F12') return;
     event.preventDefault(); event.stopImmediatePropagation();
+    _controlHeldKeys.delete(vk);
     sendRemoteControlInput({ type: 'key', vk, action: 'up' });
   }, true);
+  window.addEventListener('blur', () => {
+    if (!S.controlActive) return;
+    for (const vk of _controlHeldKeys) sendRemoteControlInput({ type: 'key', vk, action: 'up' });
+    _controlHeldKeys.clear();
+    for (const button of ['left','right','middle']) sendRemoteControlInput({ type: 'button', button, action: 'up' });
+  });
 }
 
 async function startScreenShare() {
@@ -2611,10 +2731,11 @@ async function startScreenShare() {
       if (!S.activeChat) return;
       const c = S.contacts.find(x => x.username === S.activeChat);
       S.restoreVideoAfterShare = false;
-      S.localStream = S.screenStream;
+      S.localStream = await navigator.mediaDevices.getUserMedia({ audio: callAudioConstraints() });
       localPreview.srcObject = S.screenStream;
       S.pc = buildPC(S.activeChat);
-      S.screenStream.getTracks().forEach(t => S.pc.addTrack(t, S.screenStream));
+      await addCallTracks(S.pc, S.localStream);
+      S.pc.addTrack(screenTrack, S.screenStream);
       const callId = crypto.randomUUID();
       S.callState = { callId, to: S.activeChat, type:'screen', isScreenShare:true, answered:false };
       await sendCallOffer(S.activeChat, 'video', { isScreenShare: true });
@@ -2695,13 +2816,13 @@ async function acceptCall() {
   try {
     assertSecureMediaContext();
     const constraints = (callType === 'video' || S.callState?.isScreenShare)
-      ? { video: { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:60} }, audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } }
-      : { audio: { echoCancellation:true, noiseSuppression:true } };
+      ? { video: { width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30,max:60} }, audio: callAudioConstraints() }
+      : { audio: callAudioConstraints() };
 
     S.localStream = await navigator.mediaDevices.getUserMedia(constraints);
     document.getElementById('local-vid').srcObject = S.localStream;
     S.pc = buildPC(from);
-    S.localStream.getTracks().forEach(t => S.pc.addTrack(t, S.localStream));
+    await addCallTracks(S.pc, S.localStream);
 
     await S.pc.setRemoteDescription(new RTCSessionDescription(offer));
     const answer = await S.pc.createAnswer();
@@ -2810,6 +2931,7 @@ function closeCall() {
   clearInterval(S.abrInt); S.abrInt = null;
   cancelAnimationFrame(S.vizAnim);
   if (S.localStream) { S.localStream.getTracks().forEach(t => t.stop()); S.localStream = null; }
+  disposeVoiceTrack();
   if (S.screenStream) { S.screenStream.getTracks().forEach(t => t.stop()); S.screenStream = null; }
   if (S.pc) { S.pc.close(); S.pc = null; }
   Object.values(S.groupPeers).forEach(pc => pc.close());
@@ -2989,7 +3111,7 @@ async function createGroupPeer(username, initiator) {
   const pc = new RTCPeerConnection(ICE);
   S.groupPeers[username] = pc;
   S.groupIceQueue[username] ||= [];
-  S.localStream.getTracks().forEach(track => pc.addTrack(track, S.localStream));
+  await addCallTracks(pc, S.localStream);
   pc.onicecandidate = ({ candidate }) => {
     if (candidate && S.roomId === roomId) S.socket.emit('room:ice', { roomId, to: username, candidate, callId: roomId });
   };
@@ -3033,7 +3155,7 @@ async function joinGroupCall() {
     assertSecureMediaContext();
     S.localStream = await navigator.mediaDevices.getUserMedia({
       video: invite.callType !== 'audio',
-      audio: { echoCancellation: true, noiseSuppression: true }
+      audio: callAudioConstraints()
     });
     document.getElementById('local-vid').srcObject = S.localStream;
     S.roomId = invite.roomId; S.roomHost = false; S.roomInvited = invite.participants || [];
@@ -3085,7 +3207,7 @@ async function startGroupCall() {
   if (S.groupSel.length > 5) { toast('Group calls support up to 6 people including you', 'err'); return; }
   try {
     assertSecureMediaContext();
-    S.localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: { echoCancellation: true, noiseSuppression: true } });
+    S.localStream = await navigator.mediaDevices.getUserMedia({ video: { width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30,max:60} }, audio: callAudioConstraints() });
     document.getElementById('local-vid').srcObject = S.localStream;
     S.roomInvited = [...S.groupSel]; S.roomHost = true;
     S.callState = { group: true, type: 'video' };
