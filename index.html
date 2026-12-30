@@ -278,7 +278,6 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
 .vc-btn.end{background:var(--red)}
 .vc-btn.end:hover{background:#DC2626;transform:scale(1.08)}
 .vc-btn.act{background:var(--cyan);color:#000}
-.voice-fx-label{display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.75);font-size:11px;white-space:nowrap}.voice-fx-label select{max-width:120px;height:34px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(24,29,37,.9);color:#fff;padding:0 7px;font-size:11px}.voice-fx-label select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 /* React bar in call */
 .vc-react-bar{position:absolute;bottom:88px;left:50%;transform:translateX(-50%);display:none;gap:8px;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:30px;padding:8px 14px}
 .vc-react-bar.show{display:flex}
@@ -385,7 +384,6 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;
   .toast{right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
   .vc-ctrls{gap:8px;padding:12px 10px max(14px,env(safe-area-inset-bottom))}
   .vc-btn{width:44px;height:44px;font-size:18px;flex-shrink:1}
-  .voice-fx-label{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);padding:4px 7px;border-radius:10px;background:rgba(15,18,23,.72);backdrop-filter:blur(8px)}.voice-fx-label span{display:none}.voice-fx-label select{max-width:108px;height:30px;padding:0 4px;font-size:10px}
   .vc-ctrls [title="Stats"]{display:none}
   #local-vid{width:min(30vw,130px);right:10px;bottom:86px}
   .group-video-grid{padding:10px 8px 92px;gap:6px}
@@ -510,8 +508,6 @@ button,input,textarea{font:inherit}button{ -webkit-tap-highlight-color:transpare
  .tools-columns{grid-template-columns:minmax(0,1fr)}
  .vc-ctrls{gap:clamp(4px,1.5vw,8px);padding:10px 8px max(12px,env(safe-area-inset-bottom))}
  .vc-btn{width:clamp(36px,11vw,44px);height:clamp(36px,11vw,44px);flex:0 1 clamp(36px,11vw,44px)}
- .voice-fx-label{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);padding:4px 7px;border-radius:10px;background:rgba(15,18,23,.78);backdrop-filter:blur(8px)}
- .voice-fx-label span{display:none}.voice-fx-label select{max-width:108px;height:30px;padding:0 4px;font-size:10px}
  .vc-ctrls [title="Stats"]{display:none}
  #local-vid{width:min(30vw,130px);right:10px;bottom:84px}
  .group-video-grid{padding-bottom:96px}
@@ -780,7 +776,6 @@ button,input,textarea{font:inherit}button{ -webkit-tap-highlight-color:transpare
     <button class="vc-btn n" id="vc-control" onclick="toggleControlPanel()" title="Remote control">⌖</button>
     <button class="vc-btn end" onclick="endCall()">📵</button>
     <button class="vc-btn n" id="vc-spk" onclick="toggleSpk()" title="Mute speaker" aria-label="Mute speaker"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg></button>
-    <label class="voice-fx-label" title="Change your outgoing voice"><span>Voice</span><select id="voice-fx" aria-label="Outgoing voice effect" onchange="setVoiceEffect(this.value)"><option value="natural">Natural</option><option value="deep">Male · deep</option><option value="bright">Female · bright</option><option value="robot">Robot</option></select></label>
     <button class="vc-btn n" onclick="toggleReactBar()" title="React">😊</button>
     <button class="vc-btn n" onclick="toggleRTCStats()" title="Stats">📊</button>
   </div>
@@ -891,6 +886,22 @@ const CryptoEngine = {
       const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ivBuf }, key, ct);
       return new TextDecoder().decode(pt);
     } catch(e) { return '[Decryption failed]'; }
+  },
+
+  async encryptBytes(key, plaintext) {
+    if (!key) throw new Error('Secure contact key is unavailable. Reopen this contact and retry.');
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
+    return { ciphertext, iv: Array.from(iv) };
+  },
+
+  async decryptBytes(key, ciphertext, iv) {
+    if (!key || !Array.isArray(iv) || iv.length !== 12) throw new Error('Encrypted file chunk key is unavailable.');
+    const data = ciphertext instanceof ArrayBuffer ? new Uint8Array(ciphertext)
+      : ArrayBuffer.isView(ciphertext) ? new Uint8Array(ciphertext.buffer, ciphertext.byteOffset, ciphertext.byteLength)
+      : new Uint8Array(ciphertext || []);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(iv) }, key, data);
+    return new Uint8Array(plain);
   },
 
   // PBKDF2 hash for zero-knowledge (not used for server auth but for future)
@@ -1037,6 +1048,7 @@ const S = {
   contacts: [],
   messages: {},         // convoKey -> [msg]
   transfers: {},        // msgId -> incoming file transfer state
+  outgoingTransfers: {},
   activeChat: null,
   unread: {},
   onlineUsers: [],
@@ -1071,12 +1083,6 @@ const S = {
   abrInt: null,
   audioAnalyser: null,
   audioCtx: null,
-  voiceFx: 'natural',
-  voiceFxCtx: null,
-  voiceFxStream: null,
-  voiceFxSource: null,
-  voiceFxNodes: [],
-  voiceFxOsc: null,
   vizAnim: null,
   // Voice recording
   mediaRecorder: null,
@@ -1313,7 +1319,16 @@ async function initSocket() {
         msg.fileSize = live.fileSize || msg.fileSize;
         msg.fileSizeBytes = live.fileSizeBytes || msg.fileSizeBytes;
       }
-      if (live._transferFailed) msg._transferFailed = true;
+      if (live._transferFailed) {
+        msg._transferFailed = true;
+        msg._transferStatus = live._transferStatus || 'Transfer failed';
+      }
+    }
+    for (const msg of msgs) {
+      if (msg.type === 'file' && !liveById.has(msg.id) && !msg._downloadReady) {
+        msg._transferFailed = true;
+        msg._transferStatus = 'File is no longer available. Ask the sender to resend it.';
+      }
     }
     const messagesNotInHistory = liveMessages.filter(msg => !historyIds.has(msg.id));
     S.messages[key] = [...msgs, ...messagesNotInHistory].sort((a, b) => a.time - b.time);
@@ -1382,12 +1397,14 @@ async function initSocket() {
     });
   });
 
-  S.socket.on('file:chunk', ({ from, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }) => {
-    receiveFileChunk({ from, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes });
+  S.socket.on('file:chunk', ({ from, chunk, iv, encrypted, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }) => {
+    receiveFileChunk({ from, chunk, iv, encrypted, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes });
   });
   S.socket.on('file:failed', ({ msgId, reason }) => {
+    delete S.transfers[msgId];
+    if (S.outgoingTransfers[msgId]) S.outgoingTransfers[msgId].cancelled = true;
     const msg = findMsgById(msgId);
-    if (msg) { msg._transferFailed = true; renderMsgs(); }
+    if (msg) { msg._transferFailed = true; msg._transferStatus = reason || 'Transfer failed'; renderMsgs(); }
     toast(`File transfer failed: ${reason || 'sender disconnected'}`, 'err');
   });
 
@@ -1934,7 +1951,7 @@ function renderMsgs() {
     let content = '';
     if (msg.type === 'file') {
       const action = msg._transferFailed
-        ? '<div class="fi-act" style="color:var(--red)">Transfer failed</div>'
+        ? `<div class="fi-act" style="color:var(--red)">${esc(msg._transferStatus || 'Transfer failed')}</div>`
         : msg._downloadReady && msg._downloadUrl
         ? `<a class="fi-act" href="${escAttr(msg._downloadUrl)}" download="${escAttr(msg.fileName || 'download')}">⬇ Download</a>`
         : `<div class="fi-act">${msg._transferProgress || 0}% transferring</div>`;
@@ -2120,10 +2137,21 @@ function findMsgById(msgId) {
   return Object.values(S.messages).flat().find(m => m.id === msgId);
 }
 
+async function resolveChatKey(username) {
+  if (S.sharedKeys[username]) return S.sharedKeys[username];
+  const peer = S.contacts.find(item => item.username === username) || S.onlineUsers.find(item => item.username === username);
+  if (!S.myKeyPair?.privateKey || !peer?.publicKey) return null;
+  const key = await CryptoEngine.deriveShared(S.myKeyPair.privateKey, peer.publicKey);
+  if (key) S.sharedKeys[username] = key;
+  return key;
+}
+
 function ensureTransfer(msgId, meta) {
+  if (!msgId || !meta.from) return null;
   if (!S.transfers[msgId]) {
     const totalChunks = Number(meta.totalChunks);
-    if (!Number.isSafeInteger(totalChunks) || totalChunks < 1 || totalChunks > 100000) return null;
+    const fileSizeBytes = Number(meta.fileSizeBytes);
+    if (!Number.isSafeInteger(totalChunks) || totalChunks < 1 || totalChunks > 100000 || !Number.isSafeInteger(fileSizeBytes) || fileSizeBytes < 0) return null;
     S.transfers[msgId] = {
       parts: new Array(totalChunks),
       received: 0,
@@ -2131,29 +2159,54 @@ function ensureTransfer(msgId, meta) {
       totalChunks,
       fileName: meta.fileName,
       fileMime: meta.fileMime || 'application/octet-stream',
-      fileSizeBytes: meta.fileSizeBytes || 0,
+      fileSizeBytes,
       from: meta.from
     };
   }
-  return S.transfers[msgId];
+  const transfer = S.transfers[msgId];
+  return transfer.from === meta.from && transfer.totalChunks === Number(meta.totalChunks) ? transfer : null;
 }
 
-function receiveFileChunk({ from, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }) {
-  const transfer = ensureTransfer(msgId, { from, totalChunks, fileName, fileMime, fileSizeBytes });
+async function receiveFileChunk({ from, chunk, iv, encrypted, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }) {
+  const msg = findMsgById(msgId);
+  if (!msg || msg.type !== 'file' || msg.from !== from || Number(msg.totalChunks) !== Number(totalChunks)) return;
+  const transfer = ensureTransfer(msgId, {
+    from,
+    totalChunks: msg.totalChunks,
+    fileName: msg.fileName,
+    fileMime: msg.fileMime,
+    fileSizeBytes: msg.fileSizeBytes
+  });
   if (!transfer || !Number.isSafeInteger(chunkIndex) || chunkIndex < 0 || chunkIndex >= transfer.totalChunks || transfer.parts[chunkIndex] !== undefined) return;
 
-  const bytes = typeof chunk === 'string'
-    ? Uint8Array.from(atob(chunk), c => c.charCodeAt(0))
-    : new Uint8Array(chunk);
+  let bytes;
+  try {
+    if (encrypted) bytes = await CryptoEngine.decryptBytes(await resolveChatKey(from), chunk, iv);
+    else if (typeof chunk === 'string') bytes = Uint8Array.from(atob(chunk), c => c.charCodeAt(0));
+    else if (chunk instanceof ArrayBuffer) bytes = new Uint8Array(chunk);
+    else if (ArrayBuffer.isView(chunk)) bytes = new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+    else throw new Error('Invalid file chunk.');
+  } catch (error) {
+    delete S.transfers[msgId];
+    msg._transferFailed = true; msg._transferStatus = 'Could not decrypt file data'; renderMsgs();
+    S.socket?.emit('file:abort', { to: from, msgId, reason: 'The receiver could not decrypt a file chunk.' });
+    toast(`File transfer failed: ${error.message || 'could not decrypt chunk'}`, 'err');
+    return;
+  }
+  if (transfer.loadedBytes + bytes.byteLength > transfer.fileSizeBytes) {
+    delete S.transfers[msgId];
+    msg._transferFailed = true; msg._transferStatus = 'File data exceeded its declared size'; renderMsgs();
+    toast('File transfer failed: received more data than expected.', 'err');
+    return;
+  }
 
   transfer.parts[chunkIndex] = bytes;
   transfer.received++;
   transfer.loadedBytes += bytes.byteLength;
 
-  const msg = findMsgById(msgId);
-  if (msg) {
+  {
     msg._transferProgress = Math.round((transfer.received / transfer.totalChunks) * 100);
-    msg.fileSize = msg.fileSize || fmtSize(fileSizeBytes || transfer.loadedBytes);
+    msg.fileSize = msg.fileSize || fmtSize(transfer.fileSizeBytes || transfer.loadedBytes);
     // Avoid rebuilding the whole message list for every small chunk.
     const now = performance.now();
     if (transfer.received === transfer.totalChunks || now - (transfer.lastRenderAt || 0) > 120) {
@@ -2165,6 +2218,12 @@ function receiveFileChunk({ from, chunk, chunkIndex, totalChunks, msgId, fileNam
   if (transfer.received === transfer.totalChunks) {
     const blob = new Blob(transfer.parts, { type: transfer.fileMime });
     const readyMsg = findMsgById(msgId);
+    if (blob.size !== transfer.fileSizeBytes) {
+      if (readyMsg) { readyMsg._transferFailed = true; readyMsg._transferStatus = 'File data was incomplete'; renderMsgs(); }
+      delete S.transfers[msgId];
+      toast('File transfer failed: file data was incomplete.', 'err');
+      return;
+    }
     if (readyMsg) {
       readyMsg._downloadUrl = URL.createObjectURL(blob);
       readyMsg._downloadReady = true;
@@ -2175,7 +2234,7 @@ function receiveFileChunk({ from, chunk, chunkIndex, totalChunks, msgId, fileNam
       renderList();
     }
     delete S.transfers[msgId];
-    toast(`📎 ${fileName} ready to download`, 'ok');
+    toast(`📎 ${msg.fileName} ready to download`, 'ok');
   }
 }
 
@@ -2204,6 +2263,8 @@ async function handleFiles(e) {
   if (!files.length) return;
   if (!S.activeChat) { toast('Open a chat before choosing files', 'err'); e.target.value = ''; return; }
   if (!S.socket?.connected || !S.serverReady) { toast('Server disconnected. Reconnect and try again.', 'err'); e.target.value = ''; return; }
+  const fileKey = await resolveChatKey(S.activeChat);
+  if (!fileKey) { toast('Secure key is unavailable. Reopen the contact and try again.', 'err'); e.target.value = ''; return; }
 
   for (const file of files) {
     const msgId = crypto.randomUUID();
@@ -2245,12 +2306,15 @@ async function handleFiles(e) {
       let nextChunk = 0;
       let completedChunks = 0;
       const workers = Array.from({ length: Math.min(total, S.transferTuning.maxInFlight) }, async () => {
+        const outgoing = (S.outgoingTransfers[msgId] ||= { cancelled: false });
         while (true) {
+          if (outgoing.cancelled) throw new Error('Recipient could not receive this file.');
           const i = nextChunk++;
           if (i >= total) return;
           const chunk = await file.slice(i * chunkSize, (i + 1) * chunkSize).arrayBuffer();
+          const sealed = await CryptoEngine.encryptBytes(fileKey, chunk);
           const result = await S.socket.timeout(30000).emitWithAck('file:chunk', {
-            to: msg.to, chunk, chunkIndex: i, totalChunks: total, msgId,
+            to: msg.to, chunk: sealed.ciphertext, iv: sealed.iv, encrypted: true, chunkIndex: i, totalChunks: total, msgId,
             fileName: file.name, fileMime: file.type || 'application/octet-stream', fileSizeBytes: file.size
           });
           if (!result?.ok) throw new Error(result?.error || 'Chunk relay failed');
@@ -2264,10 +2328,13 @@ async function handleFiles(e) {
       toast(`File sent: ${file.name}`, 'ok');
     } catch (err) {
       msg._transferFailed = true;
+      msg._transferStatus = err.message || 'Transfer failed';
       S.socket?.emit('file:abort', { to: msg.to, msgId, reason: err.message });
       renderMsgs();
       toast(`File transfer failed: ${err.message || 'connection lost'}`, 'err');
       break;
+    } finally {
+      delete S.outgoingTransfers[msgId];
     }
   }
   e.target.value = '';
@@ -2394,100 +2461,9 @@ function callAudioConstraints() {
   return { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 };
 }
 
-async function prepareVoiceTrack(stream) {
-  const inputTrack = stream?.getAudioTracks()[0];
-  if (!inputTrack || S.voiceFx === 'natural') return inputTrack;
-  if (S.voiceFxCtx && S.voiceFxStream) return S.voiceFxStream.getAudioTracks()[0] || inputTrack;
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return inputTrack;
-    const ctx = new Ctx({ sampleRate: 48000 });
-    await ctx.resume();
-    const source = ctx.createMediaStreamSource(new MediaStream([inputTrack]));
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -20;
-    compressor.knee.value = 16;
-    compressor.ratio.value = 2.5;
-    compressor.attack.value = 0.004;
-    compressor.release.value = 0.18;
-    const output = ctx.createMediaStreamDestination();
-    let last = source;
-    const nodes = [compressor];
-    const pitchRatio = S.voiceFx === 'deep' ? 0.82 : S.voiceFx === 'bright' ? 1.2 : S.voiceFx === 'robot' ? 1.04 : 1;
-    if (ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined' && S.voiceFx !== 'robot') {
-      try {
-        const moduleText = `class NexPitch extends AudioWorkletProcessor {
-          constructor(options){super();this.ratio=options.processorOptions.ratio||1;this.buffer=new Float32Array(8192);this.write=0;this.phase=0;this.grain=2048;this.base=3000;this.delta=Math.abs(this.ratio-1)*this.grain;this.dir=this.ratio<1?1:-1}
-          read(delay){let p=this.write-delay;if(p<0)p+=this.buffer.length;const i=p|0,j=(i+1)%this.buffer.length,f=p-i;return this.buffer[i]*(1-f)+this.buffer[j]*f}
-          process(inputs,outputs){const input=inputs[0],out=outputs[0];if(!input||!input.length)return true;const src=input[0];for(let i=0;i<out[0].length;i++){const sample=src?.[i]||0;this.buffer[this.write]=sample;const p2=(this.phase+.5)%1;const d1=this.base+this.dir*this.phase*this.delta;const d2=this.base+this.dir*p2*this.delta;const a=Math.cos(Math.PI*this.phase),b=Math.sin(Math.PI*this.phase);const value=a*a*this.read(d1)+b*b*this.read(d2);for(const channel of out)channel[i]=value;this.write=(this.write+1)%this.buffer.length;this.phase+=1/this.grain;if(this.phase>=1)this.phase-=1;}return true}
-        }registerProcessor('nextalk-pitch',NexPitch);`;
-        const moduleUrl = URL.createObjectURL(new Blob([moduleText], { type: 'text/javascript' }));
-        try { await ctx.audioWorklet.addModule(moduleUrl); }
-        finally { URL.revokeObjectURL(moduleUrl); }
-        const pitch = new AudioWorkletNode(ctx, 'nextalk-pitch', { processorOptions: { ratio: pitchRatio }, numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
-        last.connect(pitch); last = pitch; nodes.push(pitch);
-      } catch (error) { console.debug('[VOICE:PITCH]', error); }
-    }
-    if (S.voiceFx === 'deep' || S.voiceFx === 'bright') {
-      const formant = ctx.createBiquadFilter();
-      formant.type = 'peaking';
-      formant.frequency.value = S.voiceFx === 'deep' ? 185 : 2850;
-      formant.Q.value = S.voiceFx === 'deep' ? 0.9 : 1.05;
-      formant.gain.value = S.voiceFx === 'deep' ? 3.5 : 3;
-      last.connect(formant); last = formant; nodes.push(formant);
-      const clarity = ctx.createBiquadFilter();
-      clarity.type = S.voiceFx === 'deep' ? 'lowpass' : 'highpass';
-      clarity.frequency.value = S.voiceFx === 'deep' ? 6500 : 150;
-      last.connect(clarity); last = clarity; nodes.push(clarity);
-    } else if (S.voiceFx === 'robot') {
-      const mod = ctx.createGain();
-      mod.gain.value = 0;
-      const osc = ctx.createOscillator();
-      osc.frequency.value = 38;
-      osc.connect(mod.gain); osc.start();
-      last.connect(mod); last = mod; nodes.push(mod); S.voiceFxOsc = osc;
-    }
-    last.connect(compressor);
-    compressor.connect(output);
-    S.voiceFxCtx = ctx; S.voiceFxStream = output.stream; S.voiceFxSource = source; S.voiceFxNodes = nodes;
-    return output.stream.getAudioTracks()[0] || inputTrack;
-  } catch (error) {
-    console.warn('[VOICE:FX]', error);
-    toast('Voice effect unavailable; using natural microphone audio.', 'warn');
-    return inputTrack;
-  }
-}
-
-function disposeVoiceTrack() {
-  try { S.voiceFxOsc?.stop(); } catch {}
-  S.voiceFxOsc = null;
-  if (S.voiceFxStream) S.voiceFxStream.getTracks().forEach(track => track.stop());
-  if (S.voiceFxCtx && S.voiceFxCtx.state !== 'closed') S.voiceFxCtx.close().catch(() => {});
-  S.voiceFxCtx = null; S.voiceFxStream = null; S.voiceFxSource = null; S.voiceFxNodes = [];
-}
-
-async function setVoiceEffect(effect) {
-  if (!['natural', 'deep', 'bright', 'robot'].includes(effect)) return;
-  S.voiceFx = effect;
-  if (!S.localStream?.getAudioTracks().length || (!S.pc && !S.callState?.group)) return;
-  disposeVoiceTrack();
-  const processed = await prepareVoiceTrack(S.localStream);
-  if (S.pc) {
-    const sender = S.pc.getSenders().find(item => item.track?.kind === 'audio');
-    if (sender && processed) await sender.replaceTrack(processed);
-  }
-  if (S.callState?.group) {
-    await Promise.all(Object.values(S.groupPeers).map(async pc => {
-      const audio = pc.getSenders().find(item => item.track?.kind === 'audio');
-      if (audio && processed) await audio.replaceTrack(processed);
-    }));
-  }
-}
-
 async function addCallTracks(pc, stream) {
-  const processedAudio = await prepareVoiceTrack(stream);
   stream.getTracks().forEach(track => {
-    if (track.kind === 'audio') pc.addTrack(processedAudio || track, stream);
+    if (track.kind === 'audio') pc.addTrack(track, stream);
     else {
       if ('contentHint' in track) track.contentHint = 'motion';
       pc.addTrack(track, stream);
@@ -3002,7 +2978,6 @@ function closeCall() {
   clearInterval(S.abrInt); S.abrInt = null;
   cancelAnimationFrame(S.vizAnim);
   if (S.localStream) { S.localStream.getTracks().forEach(t => t.stop()); S.localStream = null; }
-  disposeVoiceTrack();
   if (S.screenStream) { S.screenStream.getTracks().forEach(t => t.stop()); S.screenStream = null; }
   if (S.pc) { S.pc.close(); S.pc = null; }
   Object.values(S.groupPeers).forEach(pc => pc.close());
