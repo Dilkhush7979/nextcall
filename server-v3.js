@@ -328,6 +328,9 @@ io.on('connection', (socket) => {
     if (!checkRate(socket.id, 120)) { socket.emit('msg:err', { msg: 'Rate limited' }); acknowledge({ ok: false, error: 'Rate limited' }); return; }
     const s = sessions.get(socket.id);
     if (!s) { acknowledge({ ok: false, error: 'Not authenticated' }); return; }
+    if (type === 'file' && (typeof fileName !== 'string' || !fileName.length || fileName.length > 255 || !Number.isSafeInteger(fileSizeBytes) || fileSizeBytes < 0 || !Number.isSafeInteger(totalChunks) || totalChunks < 1 || totalChunks > 100000)) {
+      acknowledge({ ok: false, error: 'Invalid file metadata.' }); return;
+    }
     const targetUser = users.get(to);
     if (type === 'file' && !targetUser) { acknowledge({ ok: false, delivered: false, error: 'Recipient is offline' }); return; }
     const key = convoKey(s.username, to);
@@ -393,13 +396,23 @@ io.on('connection', (socket) => {
   });
 
   // File chunk relay; acknowledge the sender so the browser can apply backpressure.
-  socket.on('file:chunk', ({ to, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }, acknowledge = () => {}) => {
+  socket.on('file:chunk', ({ to, chunk, iv, encrypted, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes }, acknowledge = () => {}) => {
     const s = sessions.get(socket.id);
     if (!s) { acknowledge({ ok: false, error: 'Not authenticated' }); return; }
+    if (!checkRate(socket.id, 10000)) { acknowledge({ ok: false, error: 'Transfer rate limited' }); return; }
+    const key = convoKey(s.username, to);
+    const record = msgBuffer.get(key)?.find(item => item.id === msgId && item.from === s.username && item.type === 'file');
+    const bytes = Buffer.isBuffer(chunk) ? chunk.length
+      : chunk instanceof ArrayBuffer ? chunk.byteLength
+      : ArrayBuffer.isView(chunk) ? chunk.byteLength : -1;
+    if (!record || !Number.isSafeInteger(chunkIndex) || chunkIndex < 0 || chunkIndex >= record.totalChunks || totalChunks !== record.totalChunks || bytes < 0 || bytes > 2 * 1024 * 1024 || encrypted !== true || !Array.isArray(iv) || iv.length !== 12) {
+      acknowledge({ ok: false, error: 'Invalid file chunk.' }); return;
+    }
     const target = users.get(to);
     if (!target) { acknowledge({ ok: false, error: 'Recipient is offline' }); return; }
     io.to(target.socketId).emit('file:chunk', {
-      from: s.username, chunk, chunkIndex, totalChunks, msgId, fileName, fileMime, fileSizeBytes
+      from: s.username, chunk, iv, encrypted: true, chunkIndex, totalChunks, msgId,
+      fileName: record.fileName, fileMime: record.fileMime, fileSizeBytes: record.fileSizeBytes
     });
     acknowledge({ ok: true });
   });
